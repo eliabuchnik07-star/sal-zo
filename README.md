@@ -23,6 +23,5 @@
 
 ```
 python3 scripts/fetch_prices.py   # מוריד מחירים ל-site/data
-python3 scripts/fetch_images.py   # מחפש תמונות
 cd site && python3 -m http.server  # האתר בכתובת http://localhost:8000
 ```

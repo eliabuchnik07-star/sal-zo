@@ -320,7 +320,7 @@ body.docked footer{padding-bottom:96px}
 <footer>
   <div class="wrap">
     <b>סלסה פראייר</b> | מי שלא משווה – משלם יותר!
-    <p>המחירים הם מחירי מדף שהרשתות מפרסמות לפי חוק שקיפות המחירים, עדיין בלי מבצעים. ההשוואה היא רק בין הסניפים בעיר שבחרתם. תמונות מוצרים: Open Food Facts ומאגרי האחות שלו (רישיון CC BY-SA) ו־Unsplash.</p>
+    <p>המחירים הם מחירי מדף שהרשתות מפרסמות לפי חוק שקיפות המחירים, עדיין בלי מבצעים. ההשוואה היא רק בין הסניפים בעיר שבחרתם. תמונות כלליות של פירות וירקות: Unsplash.</p>
     <div class="flinks"><a href="terms.html">תנאי שימוש</a> · <a href="privacy.html">מדיניות פרטיות</a> · <a href="contact.html">צור קשר</a></div>
   </div>
 </footer>
@@ -328,7 +328,6 @@ body.docked footer{padding-bottom:96px}
 <div class="dock" id="dock"><div class="wrap"><div class="txt" id="docktxt"></div><a class="btn" href="#/cart" id="dockbtn">לסל ולהשוואה</a></div></div>
 
 <script>
-const IMG="https://images.openfoodfacts.org/images/products/";
 const $=id=>document.getElementById(id);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const fmt=n=>"₪"+n.toFixed(2);
@@ -336,16 +335,10 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const norm=s=>s.toLowerCase().replace(/["'״׳`]/g,"").replace(/\s+/g," ").trim();
 const CHAIN_COLOR={"שופרסל":"#d0021b","רמי לוי":"#1b4fa0","טיב טעם":"#7a1fa2","דור אלון":"#00897b","פרשמרקט":"#43a047","סטופ מרקט":"#ef6c00","יוחננוף":"#2e7d32","אושר עד":"#283593","ויקטורי":"#c62828","קרפור":"#1565c0","חצי חינם":"#f9a825"};
 const chainColor=c=>CHAIN_COLOR[c]||"#546e7a";
-const CHAIN_SITE={"שופרסל":"shufersal.co.il","רמי לוי":"rami-levy.co.il","טיב טעם":"tivtaam.co.il","יוחננוף":"yochananof.co.il","אושר עד":"osherad.co.il",
-  "ויקטורי":"victoryonline.co.il","קרפור":"carrefour.co.il","יינות ביתן":"ybitan.co.il","קוויק":"quik.co.il","חצי חינם":"hazi-hinam.co.il","פרשמרקט":"freshmarket.co.il","קינג סטור":"kingstore.co.il",
-  "סופר ספיר":"supersapir.co.il","דור אלון":"doralon.co.il","סטופ מרקט":"stopmarket.co.il","מעיין 2000":"maayan2000.co.il",
-  "סיטי מרקט":"citymarket-shops.co.il"};
-// logos the site owner supplied (site/logos), used before the chain website icon
-const CHAIN_LOGO={"שפע ברכת השם":"shefa","קשת טעמים":"keshet","שוק העיר":"shuk","סאלח דבאח":"dabah","פוליצר":"politzer","זול ובגדול":"zol"};
 function sname(s){return s.online?"קנייה אונליין":s.name}
-function logo(chain,cls=""){if(CHAIN_LOGO[chain])return `<span class="clogo wide ${cls}"><img alt="" loading="lazy" src="logos/${CHAIN_LOGO[chain]}.png"></span>`;
-  const d=CHAIN_SITE[chain],ini=esc((chain||"?").trim()[0]||"?"),bg=chainColor(chain);
-  return `<span class="clogo ${cls}" style="--c:${bg}">${d?`<img alt="" loading="lazy" src="https://www.google.com/s2/favicons?domain=${d}&sz=64" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'${ini}'}))">`:`<b>${ini}</b>`}</span>`}
+// chains are shown by a coloured initial only: no chain logos or website icons (trademarks, owner's decision 2026-11-28)
+function logo(chain,cls=""){const ini=esc((chain||"?").trim()[0]||"?");
+  return `<span class="clogo ${cls}" style="--c:${chainColor(chain)}"><b>${ini}</b></span>`}
 
 let INDEX=null,CITY=null,IMAGES={},showAllStores=false,PAGE="home";
 let basket=ls.get("basket2",{});
@@ -375,9 +368,9 @@ function catOf(i){const p=CITY.products[i];if(p.length>4)return p[4];const t=" "
 let catLimit=60;
 const POPULAR=["חלב","לחם","ביצים","במבה","קוטג'","קפה","אורז","שוקולד","טונה","שמן"];
 
-// product photos from the free Open Food Facts family (cache prefix b:/p:/t: = beauty, household, pet food)
-const IMG_HOST={"b":"https://images.openbeautyfacts.org/images/products/","p":"https://images.openproductsfacts.org/images/products/","t":"https://images.openpetfoodfacts.org/images/products/"};
-function imgUrl(p){const m=/^([bpt]):/.exec(p);return (m?IMG_HOST[m[1]]+p.slice(2):IMG+p).replace(/\.200\.jpg$/,".400.jpg")}
+// product photos: only images we have written permission for (site/data/images.json, barcode -> URL or path under site/).
+// No Open Food Facts or other user-uploaded photos (owner's decision 2026-11-28, copyright).
+function imgUrl(p){return p}
 function imgSrcs(code,name){const p=IMAGES[code],a=[];if(p&&p[0]!=="-")a.push(imgUrl(p));
   for(const t of EXTRA_IMG)a.push(t.replace("{code}",code));
   if(name&&!NOT_LOOSE.test(name)){const n=" "+norm(name);for(const [re,u] of GENERIC)if(re.test(n)){a.push(GEN+u);break}}
