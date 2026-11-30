@@ -1,0 +1,22 @@
+{
+  "promos": [
+    {
+      "id": "promo-search",
+      "video": "promo-search.mp4",
+      "cover": "promo-search_cover.jpg",
+      "text": "🔎 מחפשים משהו באליאקספרס ולא יודעים מה הכי זול?\n\nכתבו לבוט Zol Deals IL את שם המוצר, בעברית או באנגלית, ותקבלו מיד את 5 ההצעות הכי זולות - כולל משלוח לישראל ועם ביקורות טובות.\n\n🤖 הבוט: {bot_url}\n📢 דילים כל יום: {channel_url}\n\n* פרסומת | קישורי שותפים"
+    },
+    {
+      "id": "promo-photo",
+      "video": "promo-photo.mp4",
+      "cover": "promo-photo_cover.jpg",
+      "text": "📷 ראיתם מוצר ולא יודעים איך קוראים לו?\n\nשלחו תמונה לבוט Zol Deals IL - הוא יזהה את המוצר וימצא לכם את 5 ההצעות הכי זולות באליאקספרס עם משלוח לישראל.\n\n🤖 הבוט: {bot_url}\n📢 דילים כל יום: {channel_url}\n\n* פרסומת | קישורי שותפים"
+    },
+    {
+      "id": "promo-channel",
+      "video": "promo-channel.mp4",
+      "cover": "promo-channel_cover.jpg",
+      "text": "🔥 3 דילים חמים מאליאקספרס כל יום!\n\nמוצרים עם ביקורות טובות, מחיר כולל משלוח לישראל, בלי ספאם.\n\n📢 הצטרפו לערוץ: {channel_url}\n🔎 מחפשים משהו מסוים? {bot_url}\n\n* פרסומת | קישורי שותפים"
+    }
+  ]
+}
