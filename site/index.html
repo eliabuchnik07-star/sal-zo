@@ -376,7 +376,7 @@ function imgSrcs(code,name){const p=IMAGES[code],a=[];if(p&&p[0]!=="-")a.push(im
   if(name&&!NOT_LOOSE.test(name)){const n=" "+norm(name);for(const [re,u] of GENERIC)if(re.test(n)){a.push(u.startsWith("brand/")?u:GEN+u);break}}
   return a}
 // stock photos (Unsplash license) for fresh and bulk products without a package photo, matched by the start of the name
-const NOT_LOOSE=/חתוכ|פריך|פריכ|כתוש|רסק|מרוסק|שימור|קפוא|ממרח|מיובש|משומר|רוטב|מיץ|חטיף|צ.?יפס|במבה|גלידה|יוגורט|משקה|עוגה|עוגיות|ריבה|במלח|בחומץ|חמוץ|מוחמצ|כבוש|מטוגן|מטחון|שוקולד|מסוכר|מצופה|תפוזינה|זירו|אייס|קונפטי|\d ?מ"?ל|\d ?ל(יטר)?( |$)/;
+const NOT_LOOSE=/חתוכ|פריך|פריכ|כתוש|(?<!אפ)רסק|מרוסק|שימור|קפוא|ממרח|מיובש|משומר|רוטב|מיץ|חטיף|צ.?יפס|במבה|גלידה|יוגורט|משקה|עוגה|עוגיות|ריבה|במלח|בחומץ|חמוץ|מוחמצ|כבוש|מטוגן|מטחון|שוקולד|מסוכר|מצופה|תפוזינה|זירו|אייס|קונפטי|\d ?מ"?ל|\d ?ל(יטר)?( |$)/;
 const GEN="https://images.unsplash.com/",GQ="?w=400&q=70&auto=format&fit=crop";
 const GENERIC=[
  // site owner's own produce photos (site/brand/produce), batch 1, 2026-12-01
@@ -390,6 +390,17 @@ const GENERIC=[
  [/^ (אפרסמון)/,"brand/produce/persimmon.png"],
  [/^ (דלורית)/,"brand/produce/butternut.png"],
  [/^ (לפת)( |$)/,"brand/produce/turnip.png"],
+ // batch 2, 2026-12-01
+ [/^ (אנונה)/,"brand/produce/annona.png"],
+ [/^ (אפרסק)/,"brand/produce/peach.png"],
+ [/^ (משמש)(?! מיובש|ים מיובשים)/,"brand/produce/apricot.png"],
+ [/^ (חרוב)/,"brand/produce/carob.png"],
+ [/^ (קוקוס( ראש| שלם|$))/,"brand/produce/coconut.png"],
+ [/^ (פול( ירוק| טרי|$))/,"brand/produce/fava.png"],
+ [/^ (קרמבולה)/,"brand/produce/carambola.png"],
+ [/^ (סברס|צבר)( |$)/,"brand/produce/sabra.png"],
+ [/^ (זנגביל|גינגר)( |$)/,"brand/produce/ginger.png"],
+ [/^ (ארטישוק)/,"brand/produce/artichoke.png"],
  [/^ (פלפל (חריף|צילי)|צילי( |$))/,"photo-1583119022894-919a68a3d0e3"+GQ],
  [/^ (בצל ירוק)/,"photo-1559836833-2a2c99b1f54f"+GQ],
  [/^ (עגבני)/,"photo-1546094096-0df4bcaaa337"+GQ],
