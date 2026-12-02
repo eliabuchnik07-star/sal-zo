@@ -148,10 +148,11 @@ def super_pharm():
     return out
 
 
-CHAINS = {"hazihinam": hazi_hinam, "superpharm": super_pharm, "carrefour": carrefour,
+CHAINS = {"hazihinam": hazi_hinam, "carrefour": carrefour,
           "victory": lambda: laib("7290696200003", "victory", "ויקטורי"),
           "mahsaneihashuk": lambda: laib("7290661400001", "mahsaneihashuk", "מחסני השוק"),
-          "hcohen": lambda: laib("7290455000004", "hcohen", "ח. כהן")}
+          "hcohen": lambda: laib("7290455000004", "hcohen", "ח. כהן"),
+          "superpharm": super_pharm}  # last: the biggest and slowest, must not hold up the supermarkets
 
 
 def upload(path, data, token):
@@ -195,7 +196,13 @@ def main():
             payload = {"v": 2, "fetched": fetched, "part": n, "parts": len(parts),
                        "products": {c: products[c] for c in used}, "rows": chunk}
             name = f"{key}.json.gz" if n == 0 else f"{key}.{n}.json.gz"
-            upload(name, gzip.compress(json.dumps(payload, ensure_ascii=False).encode()), token)
+            try:  # one failed upload must not stop the other chains
+                upload(name, gzip.compress(json.dumps(payload, ensure_ascii=False).encode()), token)
+            except Exception as e:
+                try:
+                    upload(name, gzip.compress(json.dumps(payload, ensure_ascii=False).encode()), token)
+                except Exception as e:
+                    print("upload failed", name, e, file=sys.stderr)
         print("uploaded", key, len(rows), "stores", file=sys.stderr)
     # ask GitHub to rebuild the site now (GitHub's own hourly timer is unreliable)
     try:

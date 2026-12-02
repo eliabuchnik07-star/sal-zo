@@ -503,7 +503,11 @@ def local(key):
         return [(s, {c: tuple(v) for c, v in items.items()}) for s, items in payload["rows"]]
     out = []
     for n in range(payload["parts"]):
-        p = payload if n == 0 else json.loads(text(get(LOCAL_URL.format(f"{key}.{n}"))))
+        try:
+            p = payload if n == 0 else json.loads(text(get(LOCAL_URL.format(f"{key}.{n}"))))
+        except Exception as e:  # a part that has not been uploaded (yet): keep the others
+            print(f"{key}: part {n} missing ({e}), skipped", file=sys.stderr)
+            continue
         if p["fetched"] != payload["fetched"]:
             print(f"{key}: part {n} is from another run, skipped", file=sys.stderr)
             continue
