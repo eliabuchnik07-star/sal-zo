@@ -12,7 +12,7 @@ CANDIDATES = ["RamiLevi", "osherad", "yohananof", "TivTaam", "Keshet", "doralon"
               "MegaMarket", "SuperYuda", "Shefa_Birkat_Hashem", "BareketMarket", "zolvebegadol", "maayan2000"]
 
 
-# The government list of price sites (gov.il/he/pages/cpfta_prices_regulations), read on 2026-11-26.
+# The government list of price sites (gov.il/he/pages/cpfta_prices_regulations), read on 2026-11-26, checked again 2026-12-02.
 # The page is built by JavaScript and refuses servers abroad, so it is copied here; compare it by hand now and then.
 # chain name on our site -> its price site; None = deliberately left out (with the reason)
 GOV_LIST = {
@@ -29,11 +29,14 @@ GOV_LIST = {
     "קשת טעמים": "publishedprices: Keshet", "רמי לוי": "publishedprices: RamiLevi",
     "שופרסל": "prices.shufersal.co.il", "שוק העיר": "shuk-hayir.binaprojects.com",
     "שפע ברכת השם": "shefabirkathashem.binaprojects.com", "וולט מרקט": "wm-gateway.wolt.com",
+    "יילו": "publishedprices: Paz_bo (סיסמה מרשימת הממשלה)", "סופר יודה": "publishedprices: yuda_ho, תיקייה Yuda",
+    # pharmacy chains: shown on the site in their own group "רשתות פארם"
+    "גוד פארם": "goodpharm.binaprojects.com", "BE": "prices.shufersal.co.il (רשת BE)",
+    "סופר-פארם": "prices.super-pharm.co.il (מהמחשב בישראל)",
 }
 NOT_YET = {
     "נתיב החסד": "app.netiv-hesed.com: אתר בפורמט אחר, עוד לא נבדק",
-    "יילו / סופר יודה (פז)": "publishedprices עם סיסמה",
-    "גוד פארם, סופר פארם": "פארם, לא סופרמרקט",
+    "סיטי מרקט (אתר נוסף)": "www.citymarket-shops.co.il: עוד לא נבדק",
 }
 SITE_INDEX = "https://eliabuchnik07-star.github.io/sal-zo/data/index.json"
 

@@ -1,7 +1,7 @@
 """Runs on a computer in Israel, for chains whose price sites refuse servers abroad.
 
 Every run: downloads the newest full price file of every branch of these chains
-(Hatzi Hinam, Carrefour, and the laibcatalog chains: Victory, Machsanei HaShuk, H. Cohen), and uploads
+(Hatzi Hinam, Carrefour, Super-Pharm, and the laibcatalog chains: Victory, Machsanei HaShuk, H. Cohen), and uploads
 one compact file per chain to the `local-data` branch of the repository. The hourly GitHub job
 (fetch_prices.py) reads those files and merges them into the site.
 
@@ -101,7 +101,54 @@ def laib(chain_id, key, chain_name):
             for sid, f in latest.items()]
 
 
-CHAINS = {"hazihinam": hazi_hinam, "carrefour": carrefour,
+# ---------- Super-Pharm (pharmacy chain; the site shows it in the separate "רשתות פארם" group) ----------
+def super_pharm():
+    """prices.super-pharm.co.il: a paged table of files (?Category-equals=<type>&page=N), links /Download/<file>."""
+    base = "https://prices.super-pharm.co.il"
+
+    def files(cat, max_pages=80):
+        out = []
+        for page in range(1, max_pages + 1):
+            h = fp.get(f"{base}/?Category-equals={cat}&page={page}").decode("utf-8", "replace")
+            new = [html.unescape(u) for u in re.findall(r'href="(/Download/[^"]+)"', h)]
+            new = [u for u in new if u not in out]
+            if not new:
+                break
+            out += new
+            dates = re.findall(r"-(\d{8})-\d{6}", " ".join(new))
+            if dates and min(dates) < (dt.date.today() - dt.timedelta(days=2)).strftime("%Y%m%d"):
+                break
+        return out
+
+    def download(u):
+        data = fp.get(base + u)
+        if data[:1] == b"{":  # some versions answer with a JSON pointer to the real file
+            data = fp.get(json.loads(data)["href"])
+        return data
+
+    name = lambda u: u.split("/Download/", 1)[1].split("?", 1)[0]
+    st = sorted(files("Stores", 3), key=lambda u: re.findall(r"\d{8}-\d{6}", name(u))[-1])
+    if not st:
+        raise RuntimeError("no stores file on Super-Pharm site")
+    stores = fp.parse_stores(fp.text(download(st[-1])), "superpharm", "סופר-פארם")
+    latest = {}
+    for u in files("PriceFull"):
+        sid, stamp = fp.file_store_and_stamp(name(u))
+        if sid in stores and (sid not in latest or stamp > latest[sid][0]):
+            latest[sid] = (stamp, u)
+    promo = fp.latest_files(files("PromoFull"), stores, key=lambda u: fp.file_store_and_stamp(name(u)))
+    print(f"super-pharm: {len(stores)} stores, {len(latest)} price files, {len(promo)} promo files", file=sys.stderr)
+    out = []
+    for sid, (_, u) in latest.items():
+        try:
+            out.append((stores[sid], fp.with_promos(fp.parse_items(fp.text(download(u))),
+                                                    download(promo[sid]) if sid in promo else None)))
+        except Exception as e:
+            print("failed super-pharm", sid, e, file=sys.stderr)
+    return out
+
+
+CHAINS = {"hazihinam": hazi_hinam, "superpharm": super_pharm, "carrefour": carrefour,
           "victory": lambda: laib("7290696200003", "victory", "ויקטורי"),
           "mahsaneihashuk": lambda: laib("7290661400001", "mahsaneihashuk", "מחסני השוק"),
           "hcohen": lambda: laib("7290455000004", "hcohen", "ח. כהן")}

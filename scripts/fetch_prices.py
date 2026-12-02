@@ -234,8 +234,7 @@ def shufersal():
     stores = {}
     for sub in root.iter("SubChain"):
         subname = (sub.findtext("SubChainName") or "").strip()
-        if "BE" in subname.upper():  # Shufersal BE is a pharmacy chain
-            continue
+        chain = "BE" if "BE" in subname.upper() else "שופרסל"  # BE is Shufersal's pharmacy chain
         for s in sub.iter("Store"):
             city = (s.findtext("City") or "").strip()
             sid = str(int(s.findtext("StoreID")))
@@ -246,7 +245,7 @@ def shufersal():
             if city not in CITY:
                 UNKNOWN.setdefault(city, (s.findtext("StoreName") or "") + " / שופרסל")
                 continue
-            stores[sid] = {"id": "shufersal-" + sid, "chain": "שופרסל", "sub": subname, "name": name,
+            stores[sid] = {"id": "shufersal-" + sid, "chain": chain, "sub": subname, "name": name,
                            "address": (s.findtext("Address") or "").strip(), "city": CITY[city]}
             if online:
                 stores[sid]["online"] = DELIVERY_FEE
@@ -278,26 +277,33 @@ def shufersal():
 CERB = "https://url.publishedprices.co.il"
 CERB_CHAINS = {"RamiLevi": "רמי לוי", "yohananof": "יוחננוף", "TivTaam": "טיב טעם",
                "doralon": "דור אלון", "freshmarket": "פרשמרקט", "Stop_Market": "סטופ מרקט", "SalachD": "סאלח דבאח",
-               "osherad": "אושר עד", "politzer": "פוליצר", "Keshet": "קשת טעמים"}
+               "osherad": "אושר עד", "politzer": "פוליצר", "Keshet": "קשת טעמים",
+               "Paz_bo": "יילו", "yuda_ho": "סופר יודה"}
+
+
+# chains whose portal account has a password or a sub-folder (all published on the gov.il list)
+CERB_LOGIN = {"Paz_bo": ("paz468", ""), "yuda_ho": ("Yud@147", "/Yuda")}
 
 
 def cerberus_session(user):
+    password, folder = CERB_LOGIN.get(user, ("", ""))
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     op.addheaders = list(UA.items())
     csrf = lambda h: re.search(r'name="csrftoken" content="([^"]+)"', h).group(1)
     h = op.open(CERB + "/login", timeout=60).read().decode()
     op.open(CERB + "/login/user", urllib.parse.urlencode(
-        {"r": "", "username": user, "password": "", "csrftoken": csrf(h)}).encode(), timeout=60).read()
+        {"r": "", "username": user, "password": password, "csrftoken": csrf(h)}).encode(), timeout=60).read()
     token = csrf(op.open(CERB + "/file", timeout=60).read().decode())
 
     def listing(search):
-        body = urllib.parse.urlencode({"iDisplayLength": 100000, "sSearch": search, "csrftoken": token}).encode()
-        return [x["fname"] for x in json.load(op.open(CERB + "/file/json/dir", body, timeout=120))["aaData"]]
+        body = urllib.parse.urlencode({"iDisplayLength": 100000, "sSearch": search, "csrftoken": token, "cd": folder or "/"}).encode()
+        return [x["fname"] for x in json.load(op.open(CERB + "/file/json/dir", body, timeout=120))["aaData"]
+                if x.get("type", "file") == "file"]  # skip sub-folders
 
     def download(fname):
         for i in range(4):
             try:
-                return op.open(CERB + "/file/d/" + urllib.parse.quote(fname), timeout=180).read()
+                return op.open(CERB + "/file/d/" + urllib.parse.quote(folder.strip("/") + "/" + fname if folder else fname), timeout=180).read()
             except Exception:
                 if i == 3:
                     raise
@@ -375,14 +381,16 @@ def cerberus(user, chain_name):
             latest[sid] = (stamp, f)
     promo = latest_files(listing("PromoFull"), stores, fresh=fresh)
     print(f"{user}: {len(stores)} stores in known cities, {len(latest)} fresh price files, {len(promo)} promo files", file=sys.stderr)
-    out = []
-    for sid, (_, f) in latest.items():
+
+    def one(item):
+        sid, (_, f) = item
         try:
             items = parse_items(text(download(f)))
-            out.append((stores[sid], with_promos(items, download(promo[sid]) if sid in promo else None)))
+            return stores[sid], with_promos(items, download(promo[sid]) if sid in promo else None)
         except Exception as e:
             print("failed", user, sid, e, file=sys.stderr)
-    return out
+    # one at a time: the portal resets connections when hit in parallel
+    return [r for r in map(one, latest.items()) if r]
 
 
 def make_cerberus(user, name):
@@ -476,7 +484,10 @@ def wolt():
 
 # ---------- chains fetched on a computer in Israel (scripts/local_fetch.py) ----------
 LOCAL_CHAINS = {"hazihinam": "חצי חינם", "carrefour": "קרפור", "victory": "ויקטורי", "mahsaneihashuk": "מחסני השוק",
-                "hcohen": "ח. כהן"}
+                "hcohen": "ח. כהן", "superpharm": "סופר-פארם"}
+
+# pharmacy chains: the site ranks them in their own group ("רשתות פארם"), never against supermarkets
+PHARM_CHAINS = {"סופר-פארם", "גוד פארם", "BE"}
 LOCAL_URL = "https://raw.githubusercontent.com/eliabuchnik07-star/sal-zo/local-data/{}.json.gz"
 
 
@@ -531,6 +542,8 @@ def write_city(n, city, rows, today, cats=None, report=None):
     stores, prices = [], []
     for s, items in rows:
         stores.append({k: s[k] for k in ("id", "chain", "sub", "name", "address", "online") if k in s})
+        if s["chain"] in PHARM_CHAINS:
+            stores[-1]["pharm"] = 1
         row = []
         for c, v in items.items():
             try:
