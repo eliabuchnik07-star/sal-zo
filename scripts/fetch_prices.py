@@ -402,7 +402,8 @@ def make_cerberus(user, name):
 # ---------- binaprojects.com portals (King Store, Maayan 2000, Zol Vebegadol, ...) ----------
 BINA_CHAINS = {"kingstore": "קינג סטור", "maayan2000": "מעיין 2000", "zolvebegadol": "זול ובגדול",
                "shefabirkathashem": "שפע ברכת השם", "supersapir": "סופר ספיר", "shuk-hayir": "שוק העיר",
-               "superbareket": "סופר ברקת", "citymarketkiryatgat": "סיטי מרקט", "ktshivuk": "משנת יוסף"}
+               "superbareket": "סופר ברקת", "citymarketkiryatgat": "סיטי מרקט", "ktshivuk": "משנת יוסף",
+               "goodpharm": "גוד פארם"}
 
 
 def bina(sub, chain_name):
