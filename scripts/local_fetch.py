@@ -155,6 +155,26 @@ CHAINS = {"hazihinam": hazi_hinam, "carrefour": carrefour,
           "superpharm": super_pharm}  # last: the biggest and slowest, must not hold up the supermarkets
 
 
+COUNTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "store_counts.json")
+
+
+def load_counts():
+    """How many stores each chain had in the last upload from this computer."""
+    try:
+        with open(COUNTS) as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def save_counts(counts):
+    try:
+        with open(COUNTS, "w") as f:
+            json.dump(counts, f)
+    except Exception as e:
+        print("could not save store counts:", e, file=sys.stderr)
+
+
 def upload(path, data, token):
     api = f"https://api.github.com/repos/{REPO}/contents/{path}"
     hdr = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json", **fp.UA}
@@ -200,12 +220,24 @@ def main():
     tee = sys.stderr = _Tee(sys.stderr)
     started = dt.datetime.now().isoformat(timespec="minutes")
     upload_log(token, f"run started {started}, still running\n")
+    counts = load_counts()
     for key, fetch in CHAINS.items():
         try:
             rows = fetch()
         except Exception as e:
             print("failed", key, e, file=sys.stderr)
             continue
+        # Right after midnight some chain sites list only the few files of the new day. Uploading then would
+        # replace a full chain with a handful of branches, so keep the previous upload when a run finds far fewer.
+        before = counts.get(key, 0)
+        if len(rows) < before / 2:
+            print(f"skipped {key}: only {len(rows)} stores now, {before} last time; keeping the previous upload",
+                  file=sys.stderr)
+            counts[key] = int(before * 0.9)  # a chain that really shrank is accepted after a few runs
+            save_counts(counts)
+            continue
+        counts[key] = len(rows)
+        save_counts(counts)
         # shared product table + per-store prices, split into parts of PART stores (keeps each upload small)
         products, srows = {}, []
         for st, items in rows:
