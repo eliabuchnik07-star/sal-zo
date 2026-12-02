@@ -8,7 +8,7 @@ one compact file per chain to the `local-data` branch of the repository. The hou
 Setup (Windows): see scripts/install_windows.ps1. Needs a GitHub token that can write
 to this repository only, saved in the environment variable SAL_ZO_TOKEN.
 """
-import base64, gzip, html, json, os, re, sys, datetime as dt
+import base64, gzip, html, json, os, platform, re, sys, datetime as dt
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -171,10 +171,35 @@ def upload(path, data, token):
     urllib.request.urlopen(req, timeout=300).read()
 
 
+class _Tee:
+    """Keeps a copy of everything printed to stderr, so the run log can be uploaded for checking."""
+    def __init__(self, inner):
+        self.inner, self.lines = inner, []
+
+    def write(self, s):
+        self.lines.append(s)
+        return self.inner.write(s)
+
+    def flush(self):
+        self.inner.flush()
+
+
+def upload_log(token, text):
+    """Uploads this computer's run log to the local-data branch (logs/<computer>.txt), so it can be checked remotely."""
+    host = re.sub(r"[^A-Za-z0-9_.-]", "_", platform.node() or "unknown")
+    try:
+        upload(f"logs/{host}.txt", text.encode(), token)
+    except Exception as e:
+        print("could not upload log:", e, file=sys.stderr)
+
+
 def main():
     token = os.environ.get("SAL_ZO_TOKEN")
     if not token:
         sys.exit("missing SAL_ZO_TOKEN")
+    tee = sys.stderr = _Tee(sys.stderr)
+    started = dt.datetime.now().isoformat(timespec="minutes")
+    upload_log(token, f"run started {started}, still running\n")
     for key, fetch in CHAINS.items():
         try:
             rows = fetch()
@@ -213,6 +238,7 @@ def main():
         print("asked GitHub to update the site", file=sys.stderr)
     except Exception as e:
         print("could not trigger site update:", e, file=sys.stderr)
+    upload_log(token, f"run started {started}, finished {dt.datetime.now().isoformat(timespec='minutes')}\n" + "".join(tee.lines))
 
 
 if __name__ == "__main__":
