@@ -155,7 +155,7 @@ function countAi_() {
 }
 
 function mailOwner_(r, orig, proc, note) {
-  const url = ScriptApp.getService().getUrl(), t = token_(r.id);
+  const url = webUrl_(), t = token_(r.id);
   const link = d => url + '?a=review&id=' + encodeURIComponent(r.id) + '&t=' + t + (d ? '&d=' + d : '');
   const product = esc_(r.name || 'מוצר') + ' · ברקוד ' + esc_(r.barcode);
   const imgs = { orig: orig.setName('orig.jpg') };
@@ -190,7 +190,7 @@ function reviewPage_(id, t, d) {
     const st = { approved: '✅ התמונה כבר אושרה.', rejected: '❌ התמונה נדחתה.', published: '✅ התמונה כבר באתר.', new: '⏳ התמונה עוד בעיבוד, נסו שוב בעוד כמה דקות.' }[r.status] || r.status;
     return page_(head + `<p class="big">${st}</p>`);
   }
-  const url = ScriptApp.getService().getUrl();
+  const url = webUrl_();
   const form = (dec, txt, cls) => `<form method="post" action="${url}" target="_top"><input type="hidden" name="a" value="decide">` +
     `<input type="hidden" name="id" value="${esc_(id)}"><input type="hidden" name="t" value="${t}"><input type="hidden" name="d" value="${dec}">` +
     `<button class="${cls}">${txt}</button></form>`;
@@ -245,6 +245,27 @@ function cleanup() {
 }
 
 /* ---------- helpers ---------- */
+// The public /exec address of this web app. ScriptApp.getService().getUrl() can return the editor's test
+// address, which only opens for a signed-in editor (Google shows "unable to open the file"), so the address
+// is taken from the site's own settings (site/data/photo-upload.json) and kept; WEB_URL can override it.
+function webUrl_() {
+  let u = P.getProperty('WEB_URL');
+  if (!u) {
+    try { u = JSON.parse(UrlFetchApp.fetch(SITE + 'data/photo-upload.json').getContentText()).url; } catch (e) { }
+    if (u && /\/exec$/.test(u)) P.setProperty('WEB_URL', u); else u = ScriptApp.getService().getUrl();
+  }
+  return u;
+}
+
+// Run once by hand to email again every photo still waiting for a decision (e.g. after a link fix).
+function resendReviews() {
+  for (const r of rows_()) {
+    if (r.status !== 'review') continue;
+    const orig = DriveApp.getFileById(r.origId).getBlob(), proc = r.procId ? DriveApp.getFileById(r.procId).getBlob() : null;
+    mailOwner_(r, orig, proc, r.note || '');
+  }
+}
+
 function sheet_() { return SpreadsheetApp.openById(P.getProperty('SHEET_ID')).getSheets()[0]; }
 function folder_() { return DriveApp.getFolderById(P.getProperty('FOLDER_ID')); }
 function rows_() {
