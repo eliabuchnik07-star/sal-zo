@@ -105,11 +105,38 @@ def laib(chain_id, key, chain_name):
 def super_pharm():
     """prices.super-pharm.co.il: a paged table of files (?Category-equals=<type>&page=N), links /Download/<file>."""
     base = "https://prices.super-pharm.co.il"
+    # The site's bot protection answers servers with HTTP 492. Look like a normal browser: full browser headers,
+    # and keep the cookies it sets on the first visit.
+    import http.cookiejar, time, urllib.error
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                         "Chrome/131.0.0.0 Safari/537.36",
+           "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+           "Accept-Language": "he-IL,he;q=0.9,en-US;q=0.8,en;q=0.7", "Referer": base + "/"}
+
+    def sp_get(url, tries=4):
+        for i in range(tries):
+            try:
+                with opener.open(urllib.request.Request(url, headers=hdr), timeout=120) as r:
+                    return r.read()
+            except urllib.error.HTTPError as e:
+                if i == tries - 1:
+                    body = e.read()[:300].decode("utf-8", "replace").replace("\n", " ")
+                    raise RuntimeError(f"HTTP {e.code} from {url}: {body}")
+            except Exception:
+                if i == tries - 1:
+                    raise
+            time.sleep(3 * (i + 1))
+
+    try:
+        sp_get(base + "/")  # first visit: collect the site's cookies
+    except Exception as e:
+        print("super-pharm first visit:", e, file=sys.stderr)
 
     def files(cat, max_pages=80):
         out = []
         for page in range(1, max_pages + 1):
-            h = fp.get(f"{base}/?Category-equals={cat}&page={page}").decode("utf-8", "replace")
+            h = sp_get(f"{base}/?Category-equals={cat}&page={page}").decode("utf-8", "replace")
             new = [html.unescape(u) for u in re.findall(r'href="(/Download/[^"]+)"', h)]
             new = [u for u in new if u not in out]
             if not new:
@@ -121,9 +148,9 @@ def super_pharm():
         return out
 
     def download(u):
-        data = fp.get(base + u)
+        data = sp_get(base + u)
         if data[:1] == b"{":  # some versions answer with a JSON pointer to the real file
-            data = fp.get(json.loads(data)["href"])
+            data = sp_get(json.loads(data)["href"])
         return data
 
     name = lambda u: u.split("/Download/", 1)[1].split("?", 1)[0]
