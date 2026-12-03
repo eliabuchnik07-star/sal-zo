@@ -282,6 +282,10 @@ body.docked footer{padding-bottom:96px}
 .phbox ul{margin:0;padding-inline-start:20px;color:var(--muted);font-size:.88rem}
 .phbox .prev{max-height:260px;width:100%;object-fit:contain;border-radius:12px;background:#fff;border:1px solid var(--line)}
 .phbox .consent{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;line-height:1.45;background:var(--brand-soft);border-radius:12px;padding:12px}
+.phbox .always{display:flex;gap:10px;align-items:center;font-size:.85rem;color:var(--muted);padding:0 12px}
+.phbox .always input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--brand)}
+.phbox .saved{font-size:.82rem;color:var(--muted);margin:0}
+.phbox .saved button{border:0;background:none;color:var(--brand);text-decoration:underline;padding:0;font:inherit}
 .phbox .consent input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--brand)}
 .phbox .btn[disabled]{opacity:.45;cursor:not-allowed}
 .phbox .msg{margin:0;font-weight:700}.phbox .msg.err{color:var(--red)}.phbox .msg.ok{color:var(--brand)}
@@ -793,6 +797,7 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
   else if(a==="photo")openPhoto(el.dataset.c,el.dataset.n,!!el.dataset.u);
   else if(a==="phclose")$("phdlg").close();
   else if(a==="phsend")sendPhoto();
+  else if(a==="phforget"){ls.set("photoConsent",false);$("phok").checked=false;$("phcons").hidden=$("phalw").hidden=false;$("phsaved").hidden=true;$("phsend").disabled=true}
 });
 
 /* ---------- visitors' product photos ----------
@@ -812,11 +817,15 @@ function openPhoto(code,name,upgrade){
     </div>
     <ul><li>צלמו את המוצר מלפנים, שלם ובאור טוב.</li><li>בלי אנשים ובלי פרטים אישיים בתמונה.</li><li>לא צריך רקע מיוחד: את הרקע ומדבקות המחיר אנחנו מנקים.</li></ul>
     <img class="prev" id="phprev" alt="התמונה שבחרתם" hidden>
-    <label class="consent"><input type="checkbox" id="phok"><span>אני מאשר/ת שצילמתי את התמונה בעצמי ושהיא שלי, ונותן/ת לסלסה פראייר רשות, ללא תשלום וללא הגבלת זמן, לערוך אותה ולהציג אותה בקטלוג המוצרים באתר. <a href="terms.html#photos" target="_blank">פרטים</a></span></label>
+    <label class="consent" id="phcons"><input type="checkbox" id="phok"><span>אני מאשר/ת שצילמתי את התמונה בעצמי ושהיא שלי, ונותן/ת לסלסה פראייר רשות, ללא תשלום וללא הגבלת זמן, לערוך אותה ולהציג אותה בקטלוג המוצרים באתר. <a href="terms.html#photos" target="_blank">פרטים</a></span></label>
+    <label class="always" id="phalw"><input type="checkbox" id="phalways">אל תציגו לי הודעה זו שוב, אני מאשר/ת באופן קבוע</label>
+    <p class="saved" id="phsaved" hidden>✓ אישרת באופן קבוע שהתמונות ששלחת הן שלך ושמותר לנו להציג אותן. <button type="button" data-act="phforget">ביטול האישור הקבוע</button></p>
     <button type="button" class="btn" id="phsend" data-act="phsend" disabled>שליחה לבדיקה</button>
     <p class="msg" id="phmsg" role="status"></p>`;
   const upd=()=>{$("phsend").disabled=!(PH.img&&$("phok").checked)};
   $("phok").onchange=upd;
+  // "don't show this again": the visitor's standing permission is remembered on this device only
+  if(ls.get("photoConsent",false)){$("phok").checked=true;$("phcons").hidden=$("phalw").hidden=true;$("phsaved").hidden=false}
   for(const id of ["phcam","phgal"])$(id).onchange=async e=>{const f=e.target.files[0];if(!f)return;
     msg("מכינים את התמונה…");PH.img=null;upd();
     try{PH.img=await shrink(f);$("phprev").src="data:image/jpeg;base64,"+PH.img;$("phprev").hidden=false;msg("")}
@@ -838,11 +847,12 @@ async function shrink(file){
 async function sendPhoto(){
   if(!PH||!PH.img||!$("phok").checked)return;
   $("phsend").disabled=true;msg("שולחים…");
+  if($("phalways").checked)ls.set("photoConsent",true);
   if(PHOTO_API==="test"){msg("מצב ניסיון: כך זה ייראה. התמונה לא נשלחה.",false,true);return}
   let j=null;
   try{j=await (await fetch(PHOTO_API,{method:"POST",body:JSON.stringify({action:"upload",barcode:PH.code,name:PH.name,image:PH.img,consent:true,upgrade:!!PH.upgrade})})).json()}catch(e){}
   if(j&&j.ok){photoSent.push(PH.code);ls.set("photoSent",photoSent.slice(-300));
-    $("phbox").querySelectorAll(".pick,ul,.consent,#phsend").forEach(x=>x.hidden=true);
+    $("phbox").querySelectorAll(".pick,ul,.consent,.always,.saved,#phsend").forEach(x=>x.hidden=true);
     msg(j.dup?"כבר קיבלנו תמונה למוצר הזה והיא בבדיקה. תודה רבה!":"תודה רבה! 🙏 התמונה נשלחה לבדיקה, ואחרי אישור היא תופיע באתר.",false,true);
     renderPage();return}
   msg(j&&j.error==="busy"?"יש עומס כרגע. נסו שוב בעוד כמה דקות.":"השליחה לא הצליחה. בדקו את החיבור ונסו שוב.",true);$("phsend").disabled=false;
