@@ -32,6 +32,7 @@ const MAX_OPEN = 300;              // photos waiting (new + review) before uploa
 const MAX_PER_BARCODE = 2;         // open photos per product
 const MAX_PER_10MIN = 40;          // all uploads together, against floods
 
+const UPGRADE = 'שדרוג: במוצר הזה יש היום תמונה כללית, והתמונה הזאת תחליף אותה.';
 const PROMPT = 'Product catalog photo: keep ONLY the product package exactly as it is (same design, text, logo, ' +
   'colors and shape - do not redraw, translate or change any printed text). Remove the background completely and ' +
   'place the product centered on a pure white background with a soft natural shadow. Remove any hand or fingers ' +
@@ -95,7 +96,8 @@ function upload_(b) {
     if (open.filter(r => r.barcode === barcode).length >= MAX_PER_BARCODE) return { ok: true, dup: true };
     const id = Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'yyMMddHHmmss') + '-' + Utilities.getUuid().slice(0, 6);
     const file = folder_().createFile(Utilities.newBlob(bytes, 'image/jpeg', id + '-orig.jpg'));
-    sheet_().appendRow([id, new Date(), "'" + barcode, name, 'new', file.getId(), '', '', '', '']);
+    const note = b.upgrade === true ? UPGRADE : '';   // replaces a general (stock / AI) photo
+    sheet_().appendRow([id, new Date(), "'" + barcode, name, 'new', file.getId(), '', note, '', '']);
     return { ok: true, id: id };
   } finally { lock.releaseLock(); }
 }
@@ -110,11 +112,11 @@ function processQueue() {
       if (r.status !== 'new') continue;
       if (Date.now() - t0 > 4 * 60 * 1000) break;   // Apps Script runs stop at 6 minutes
       const orig = DriveApp.getFileById(r.origId).getBlob();
-      let proc = null, note = '';
+      let proc = null, note = r.note === UPGRADE ? UPGRADE : '';
       if (P.getProperty('OPENAI_API_KEY') && aiLeft_() > 0) {
         try { proc = aiClean_(orig); countAi_(); }
-        catch (err) { note = 'הניקוי האוטומטי נכשל: ' + String(err.message || err).slice(0, 200); }
-      } else note = P.getProperty('OPENAI_API_KEY') ? 'הגעתם לתקרת הניקויים החודשית' : '';
+        catch (err) { note = (note ? note + ' ' : '') + 'הניקוי האוטומטי נכשל: ' + String(err.message || err).slice(0, 200); }
+      } else if (P.getProperty('OPENAI_API_KEY')) note = (note ? note + ' ' : '') + 'הגעתם לתקרת הניקויים החודשית';
       let procId = '';
       if (proc) procId = folder_().createFile(proc.setName(r.id + '-clean.jpg')).getId();
       set_(r, { status: 'review', procId: procId, note: note, ai: proc ? 'yes' : '' });

@@ -264,6 +264,11 @@ body.docked footer{padding-bottom:96px}
 .addph b{width:44px;height:44px;border-radius:50%;background:var(--brand);color:#fff;font-size:1.7rem;line-height:1;display:grid;place-items:center;box-shadow:0 3px 10px rgba(23,107,56,.3)}
 .addph:hover{border-color:var(--brand);background:#f0f8e9}
 .thumb .sent{color:var(--brand);font-weight:700;font-size:.85rem;text-align:center;padding:8px}
+.pwrap{position:relative}
+.upph{position:absolute;bottom:6px;right:6px;border:1px solid #cfe3d3;background:rgba(255,255,255,.94);color:var(--brand);border-radius:999px;padding:4px 10px 4px 8px;font-size:.74rem;font-weight:700;display:flex;align-items:center;gap:4px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.upph b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--brand);color:#fff;font-size:.85rem;line-height:1}
+.upph:hover{border-color:var(--brand)}
+.upph.sent{pointer-events:none;color:var(--muted)}
 .bi .addph{font-size:0;gap:0;border-width:1px}.bi .addph b{width:26px;height:26px;font-size:1.1rem}
 #phdlg{border:0;border-radius:20px;padding:0;width:min(460px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
 #phdlg::backdrop{background:rgba(10,30,20,.55)}
@@ -277,6 +282,10 @@ body.docked footer{padding-bottom:96px}
 .phbox ul{margin:0;padding-inline-start:20px;color:var(--muted);font-size:.88rem}
 .phbox .prev{max-height:260px;width:100%;object-fit:contain;border-radius:12px;background:#fff;border:1px solid var(--line)}
 .phbox .consent{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;line-height:1.45;background:var(--brand-soft);border-radius:12px;padding:12px}
+.phbox .always{display:flex;gap:10px;align-items:center;font-size:.85rem;color:var(--muted);padding:0 12px}
+.phbox .always input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--brand)}
+.phbox .saved{font-size:.82rem;color:var(--muted);margin:0}
+.phbox .saved button{border:0;background:none;color:var(--brand);text-decoration:underline;padding:0;font:inherit}
 .phbox .consent input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--brand)}
 .phbox .btn[disabled]{opacity:.45;cursor:not-allowed}
 .phbox .msg{margin:0;font-weight:700}.phbox .msg.err{color:var(--red)}.phbox .msg.ok{color:var(--brand)}
@@ -531,6 +540,10 @@ function nextImg(el){const l=(el.dataset.alt||"").split("|").filter(Boolean);if(
   else el.replaceWith(Object.assign(document.createElement("span"),{className:el.dataset.pc||"ph",textContent:el.dataset.ph}))}
 // no photo yet: a + button that opens the photo dialog (only once the photo inbox is set up)
 const canAddPhoto=(code,name)=>!!PHOTO_API&&!imgSrcs(code,name).length;
+// a photo is shown but it is a general one (stock / AI) rather than this exact product: a small "upgrade" button
+function upBtn(code,name){if(!PHOTO_API||!imgSrcs(code,name).length||String(IMAGES[code]||"").startsWith("images/u/"))return "";
+  if(photoSent.includes(code))return `<span class="upph sent">✓ שלחתם תמונה</span>`;
+  return `<button class="upph" data-act="photo" data-u="1" data-c="${esc(code)}" data-n="${esc(name||"")}" aria-label="שליחת תמונה מקורית של ${esc(name||"")}"><b aria-hidden="true">+</b>שדרוג תמונה</button>`}
 function thumb(code,name){const l=imgSrcs(code,name),ph=esc((name||"?").trim()[0]||"?"),pc="ph";
   if(!l.length&&PHOTO_API)return `<div class="thumb">${photoSent.includes(code)?`<span class="sent">✓ שלחתם תמונה<br>תודה!</span>`:`<button class="addph" data-act="photo" data-c="${esc(code)}" data-n="${esc(name||"")}" aria-label="הוספת תמונה למוצר ${esc(name||"")}"><b aria-hidden="true">+</b>צלמו תמונה</button>`}</div>`;
   return `<div class="thumb">${l.length?`<img loading="lazy" alt="" src="${l[0]}" data-alt="${l.slice(1).join("|")}" data-ph="${ph}" data-pc="${pc}" onerror="nextImg(this)">`:`<span class="${pc}">${ph}</span>`}</div>`}
@@ -540,7 +553,7 @@ async function boot(){
   try{INDEX=await (await fetch("data/index.json",{cache:"no-cache"})).json()}
   catch(e){$("meta").textContent="לא הצלחנו לטעון את הנתונים. נסו לרענן את הדף.";route();return}
   fetch("data/images.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{IMAGES=j;renderPage()}).catch(()=>{});
-  fetch("data/photo-upload.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{PHOTO_API=(j.url||"").trim();$("helpbar").hidden=!PHOTO_API||!!$("q").value.trim();renderPage()}).catch(()=>{});
+  fetch("data/photo-upload.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{PHOTO_API=(j.url||"").trim()||(/[?&]photos-test\b/.test(location.search)?"test":"");$("helpbar").hidden=!PHOTO_API||!!$("q").value.trim();renderPage()}).catch(()=>{});
   const sel=$("city");
   INDEX.cities.slice().sort((a,b)=>a.name.localeCompare(b.name,"he")).forEach(c=>sel.add(new Option(c.name,c.name)));
   sel.value=ls.get("city","ירושלים"); if(!sel.value)sel.selectedIndex=0;
@@ -627,7 +640,7 @@ function grid(ids){return `<div class="grid">${ids.map(i=>{const p=CITY.products
   const st=CITY.stores[CITY.minStore[i]]||{},more=CITY.carry[i]-1;
   return `<article class="prod">
     <button class="heart${f?" on":""}" data-act="fav" data-c="${esc(p[0])}" aria-label="${f?"הסר ממועדפים":"הוסף למועדפים"}" aria-pressed="${f}">${f?"♥":"♡"}</button>
-    ${canAddPhoto(p[0],p[1])?`<div class="pimg">${thumb(p[0],p[1])}</div>`:`<a class="pimg" href="${plink(p[0])}" tabindex="-1">${thumb(p[0],p[1])}</a>`}
+    ${canAddPhoto(p[0],p[1])?`<div class="pimg">${thumb(p[0],p[1])}</div>`:`<div class="pwrap"><a class="pimg" href="${plink(p[0])}" tabindex="-1">${thumb(p[0],p[1])}</a>${upBtn(p[0],p[1])}</div>`}
     <a class="pname" href="${plink(p[0])}" title="${esc(p[1])}">${esc(p[1])}</a>
     <div class="pmeta">${esc([p[2],p[3]].filter(Boolean).join(" · "))||"&nbsp;"}</div>
     <div class="cheap">${logo(st.chain,"sm")}<span>${more>0?"הכי זול ב":"רק ב"}${esc(st.chain||"")}</span></div>
@@ -646,7 +659,7 @@ function renderProduct(code){
   rows.sort((a,b)=>a[0]-b[0]);const min=rows[0][0],max=rows[rows.length-1][0];
   const one=rows.length===1?CITY.stores[rows[0][1]]:null,q=basket[code]?.q,f=favs.includes(code);
   box.innerHTML=back+`<div class="cmp">
-    <aside class="cmp-side">${thumb(p[0],p[1])}<h1>${esc(p[1])}</h1><div class="pmeta">${esc([p[2],p[3],"ברקוד "+p[0]].filter(Boolean).join(" · "))}</div>
+    <aside class="cmp-side"><div class="pwrap">${thumb(p[0],p[1])}${upBtn(p[0],p[1])}</div><h1>${esc(p[1])}</h1><div class="pmeta">${esc([p[2],p[3],"ברקוד "+p[0]].filter(Boolean).join(" · "))}</div>
       <div><span class="meta">הכי זול ב${esc(CITY.city)}</span><div class="pp">${fmt(min)}</div></div>
       ${q?stepper(i,q):`<button class="btn" data-act="add" data-i="${i}">הוסף לסל</button>`}
       <button class="heart${f?" on":""}" data-act="fav" data-c="${esc(code)}" aria-pressed="${f}">${f?"♥ במועדפים":"♡ הוסף למועדפים"}</button>
@@ -781,9 +794,10 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
   else if(a==="bminus"){const b=basket[el.dataset.c];if(--b.q<=0)delete basket[el.dataset.c];save()}
   else if(a==="tobest")$("rtitle").scrollIntoView({behavior:"smooth",block:"start"});
   else if(a==="back"){navs>0?history.back():location.hash="#/"}
-  else if(a==="photo")openPhoto(el.dataset.c,el.dataset.n);
+  else if(a==="photo")openPhoto(el.dataset.c,el.dataset.n,!!el.dataset.u);
   else if(a==="phclose")$("phdlg").close();
   else if(a==="phsend")sendPhoto();
+  else if(a==="phforget"){ls.set("photoConsent",false);$("phok").checked=false;$("phcons").hidden=$("phalw").hidden=false;$("phsaved").hidden=true;$("phsend").disabled=true}
 });
 
 /* ---------- visitors' product photos ----------
@@ -792,22 +806,26 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
    (white background, no price stickers) and sent to the site owner, who approves or rejects it.
    Only approved photos are added to the site, by the hourly update (scripts/import_photos.py). */
 let PH=null;
-function openPhoto(code,name){
-  PH={code,name,img:null};
+function openPhoto(code,name,upgrade){
+  PH={code,name,upgrade,img:null};
   $("phbox").innerHTML=`<button type="button" class="x" data-act="phclose" aria-label="סגירה">✕</button>
-    <h2 id="ph-t">📸 הוספת תמונה למוצר</h2>
-    <p class="pn"><b>${esc(name)}</b> · ברקוד ${esc(code)}</p>
+    <h2 id="ph-t">📸 ${upgrade?"שדרוג תמונה למוצר":"הוספת תמונה למוצר"}</h2>
+    <p class="pn"><b>${esc(name)}</b> · ברקוד ${esc(code)}</p>${upgrade?`<p class="pn">התמונה שמופיעה עכשיו היא תמונה כללית. אם המוצר אצלכם, צלמו את המוצר עצמו ונחליף אותה.</p>`:""}
     <div class="pick">
       <label class="btn"><input type="file" accept="image/*" capture="environment" id="phcam">📷 צלמו תמונה</label>
       <label class="btn soft"><input type="file" accept="image/*" id="phgal">🖼️ מהגלריה</label>
     </div>
     <ul><li>צלמו את המוצר מלפנים, שלם ובאור טוב.</li><li>בלי אנשים ובלי פרטים אישיים בתמונה.</li><li>לא צריך רקע מיוחד: את הרקע ומדבקות המחיר אנחנו מנקים.</li></ul>
     <img class="prev" id="phprev" alt="התמונה שבחרתם" hidden>
-    <label class="consent"><input type="checkbox" id="phok"><span>אני מאשר/ת שצילמתי את התמונה בעצמי ושהיא שלי, ונותן/ת לסלסה פראייר רשות, ללא תשלום וללא הגבלת זמן, לערוך אותה ולהציג אותה בקטלוג המוצרים באתר. <a href="terms.html#photos" target="_blank">פרטים</a></span></label>
+    <label class="consent" id="phcons"><input type="checkbox" id="phok"><span>אני מאשר/ת שצילמתי את התמונה בעצמי ושהיא שלי, ונותן/ת לסלסה פראייר רשות, ללא תשלום וללא הגבלת זמן, לערוך אותה ולהציג אותה בקטלוג המוצרים באתר. <a href="terms.html#photos" target="_blank">פרטים</a></span></label>
+    <label class="always" id="phalw"><input type="checkbox" id="phalways">אל תציגו לי הודעה זו שוב, אני מאשר/ת באופן קבוע</label>
+    <p class="saved" id="phsaved" hidden>✓ אישרת באופן קבוע שהתמונות ששלחת הן שלך ושמותר לנו להציג אותן. <button type="button" data-act="phforget">ביטול האישור הקבוע</button></p>
     <button type="button" class="btn" id="phsend" data-act="phsend" disabled>שליחה לבדיקה</button>
     <p class="msg" id="phmsg" role="status"></p>`;
   const upd=()=>{$("phsend").disabled=!(PH.img&&$("phok").checked)};
   $("phok").onchange=upd;
+  // "don't show this again": the visitor's standing permission is remembered on this device only
+  if(ls.get("photoConsent",false)){$("phok").checked=true;$("phcons").hidden=$("phalw").hidden=true;$("phsaved").hidden=false}
   for(const id of ["phcam","phgal"])$(id).onchange=async e=>{const f=e.target.files[0];if(!f)return;
     msg("מכינים את התמונה…");PH.img=null;upd();
     try{PH.img=await shrink(f);$("phprev").src="data:image/jpeg;base64,"+PH.img;$("phprev").hidden=false;msg("")}
@@ -829,10 +847,12 @@ async function shrink(file){
 async function sendPhoto(){
   if(!PH||!PH.img||!$("phok").checked)return;
   $("phsend").disabled=true;msg("שולחים…");
+  if($("phalways").checked)ls.set("photoConsent",true);
+  if(PHOTO_API==="test"){msg("מצב ניסיון: כך זה ייראה. התמונה לא נשלחה.",false,true);return}
   let j=null;
-  try{j=await (await fetch(PHOTO_API,{method:"POST",body:JSON.stringify({action:"upload",barcode:PH.code,name:PH.name,image:PH.img,consent:true})})).json()}catch(e){}
+  try{j=await (await fetch(PHOTO_API,{method:"POST",body:JSON.stringify({action:"upload",barcode:PH.code,name:PH.name,image:PH.img,consent:true,upgrade:!!PH.upgrade})})).json()}catch(e){}
   if(j&&j.ok){photoSent.push(PH.code);ls.set("photoSent",photoSent.slice(-300));
-    $("phbox").querySelectorAll(".pick,ul,.consent,#phsend").forEach(x=>x.hidden=true);
+    $("phbox").querySelectorAll(".pick,ul,.consent,.always,.saved,#phsend").forEach(x=>x.hidden=true);
     msg(j.dup?"כבר קיבלנו תמונה למוצר הזה והיא בבדיקה. תודה רבה!":"תודה רבה! 🙏 התמונה נשלחה לבדיקה, ואחרי אישור היא תופיע באתר.",false,true);
     renderPage();return}
   msg(j&&j.error==="busy"?"יש עומס כרגע. נסו שוב בעוד כמה דקות.":"השליחה לא הצליחה. בדקו את החיבור ונסו שוב.",true);$("phsend").disabled=false;
