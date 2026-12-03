@@ -31,6 +31,19 @@ jobs:
           python-version: "3.12"
       - name: הורדת מחירים מכל הרשתות
         run: python3 scripts/fetch_prices.py
+      - name: הוספת תמונות מוצרים שאושרו מגולשים
+        # photos visitors sent and the owner approved by email (photo-inbox/Code.gs); never stops the update
+        continue-on-error: true
+        run: |
+          python3 -m pip install -q pillow
+          python3 scripts/import_photos.py
+          if [ -n "$(git status --porcelain -- site/images site/data/images.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add site/images site/data/images.json
+            git commit -q -m "תמונות מוצרים שאושרו מגולשים"
+            for i in 1 2 3; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && break; sleep 10; done
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
