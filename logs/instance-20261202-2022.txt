@@ -1,13 +1,1 @@
-run started 2026-12-03T07:03, finished 2026-12-03T07:21
-hazi hinam: 13 stores, 13 price files, 13 promo files
-uploaded hazihinam 13 stores
-carrefour: 141 stores, 140 price files, 140 promo files
-uploaded carrefour 140 stores
-victory: 42 stores, 42 price files, 42 promo files
-uploaded victory 42 stores
-mahsaneihashuk: 62 stores, 62 price files, 62 promo files
-uploaded mahsaneihashuk 62 stores
-hcohen: 2 stores, 2 price files, 2 promo files
-uploaded hcohen 2 stores
-failed superpharm HTTP Error 492: 
-asked GitHub to update the site
+run started 2026-12-03T08:03, still running
