@@ -23,6 +23,7 @@ GOV_LIST = {
     "מחסני השוק": "laibcatalog.co.il/mshuk", "חצי חינם": "shop.hazi-hinam.co.il",
     "יוחננוף": "publishedprices: yohananof", "אושר עד": "publishedprices: osherad",
     "סאלח דבאח": "publishedprices: SalachD", "סופר ספיר": "supersapir.binaprojects.com",
+    "נטו חיסכון": "supersapir.binaprojects.com (באותם קבצים של סופר ספיר)",
     "סיטי מרקט": "citymarketkiryatgat.binaprojects.com", "סטופ מרקט": "publishedprices: Stop_Market",
     "סופר ברקת": "superbareket.binaprojects.com", "פוליצר": "publishedprices: politzer",
     "פרשמרקט": "publishedprices: freshmarket", "משנת יוסף": "ktshivuk.binaprojects.com",

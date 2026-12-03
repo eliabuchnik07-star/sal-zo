@@ -39,6 +39,7 @@ CITY = {
     "9500": "קרית ביאליק", "2100": "טירת כרמל", "9600": "קרית ים", "1061": "נוף הגליל", "681": "גבעת שמואל",
     "182": "אבן יהודה", "7200": "נס ציונה", "9800": "בנימינה-גבעת עדה", "2560": "ערד", "7600": "עכו",
     "154": "תל מונד", "166": "גן יבנה", "469": "קרית עקרון", "1268": "מיתר", "171": "פרדסיה",
+    "1137": "קרית יערים", "565": "אזור", "26": "ראש פינה", "1113": "צור הדסה",
 }
 
 UNKNOWN = {}  # city codes we have no name for (printed for maintenance)
@@ -320,12 +321,17 @@ def file_store_and_stamp(fname):
 
 
 ALIASES = {'ת"א': "5000", "תל אביב": "5000", 'ב"ש': "9000", 'ראשל"צ': "8300", 'פ"ת': "7900", 'כ"ס': "6900",
-           "מודיעין": "1200", "קריית": None}
+           "מודיעין": "1200", "קריית": None, "טלזסטון": "1137", "אגמים": "7100"}
+
+# Chains that publish their branches inside another chain's files. Super Sapir's company (ראי מרקט) also
+# publishes the Neto Hisachon (נטו חיסכון) branches; their store names say "נטו". Wolt/warehouse rows stay as they are.
+CHAIN_BY_NAME = {"supersapir": [(re.compile(r"נטו"), "נטו חיסכון")]}
+NOT_A_BRANCH = re.compile(r"^\s*(וולט|מחסן)")
 
 
 def guess_city(text_):
     """Some chains publish City=0. Find a known city name inside the store name or address."""
-    t = " " + text_.replace("קריית", "קרית").replace("-", " ") + " "
+    t = " " + text_.replace("קריית", "קרית").replace("-", " ").replace("*", " ") + " "
     best = None
     for code, name in CITY.items():
         for variant in {name, name.split("-")[0]}:
@@ -359,6 +365,9 @@ def parse_stores(xml, chain_key, chain_name):
             continue
         stores[sid] = {"id": f"{chain_key}-{sid}", "chain": ONLINE_CHAIN.get(f"{chain_key}-{sid}", chain_name), "sub": "", "name": g("StoreName"),
                        "address": g("Address"), "city": CITY[city]}
+        for rx, other in CHAIN_BY_NAME.get(chain_key, []):
+            if rx.search(g("StoreName")) and not NOT_A_BRANCH.match(g("StoreName")):
+                stores[sid]["chain"] = other
         if online:
             stores[sid]["online"] = ONLINE_FEE.get(f"{chain_key}-{sid}", DELIVERY_FEE)
     return stores
