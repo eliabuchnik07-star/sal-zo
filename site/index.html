@@ -250,6 +250,41 @@ body.docked footer{padding-bottom:96px}
   .dock .btn{padding:11px 12px;font-size:.9rem}
 }
 .ppromo{color:#c2410c;font-weight:700;font-size:.8rem}
+
+/* visitors' product photos: banner on the home page, + button where a photo is missing, upload dialog */
+.helpbar{display:flex;gap:16px;align-items:flex-start;background:#fff6dc;border:2px solid #f0c64a;border-radius:20px;padding:18px 20px;margin:0 0 16px;color:#3b2f06}
+.helpbar .ic{font-size:2.2rem;line-height:1;flex:none}
+.helpbar h2{margin:0 0 6px;font-size:1.35rem;color:#7a4d00}
+.helpbar p{margin:0 0 6px;font-size:1rem;line-height:1.55}
+.helpbar p:last-child{margin:0;font-weight:700;color:#176b38}
+.helpbar .plus{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;vertical-align:-5px}
+@media (prefers-color-scheme: dark){.helpbar{background:#33290c;border-color:#8a6a14;color:#f4e6c0}.helpbar h2{color:#f2c25a}.helpbar p:last-child{color:#8fdcae}}
+.thumb{position:relative}
+.addph{position:absolute;inset:0;width:100%;border:2px dashed #b9d3bf;border-radius:12px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--brand);font-weight:700;font-size:.85rem;padding:6px}
+.addph b{width:44px;height:44px;border-radius:50%;background:var(--brand);color:#fff;font-size:1.7rem;line-height:1;display:grid;place-items:center;box-shadow:0 3px 10px rgba(23,107,56,.3)}
+.addph:hover{border-color:var(--brand);background:#f0f8e9}
+.thumb .sent{color:var(--brand);font-weight:700;font-size:.85rem;text-align:center;padding:8px}
+.bi .addph{font-size:0;gap:0;border-width:1px}.bi .addph b{width:26px;height:26px;font-size:1.1rem}
+#phdlg{border:0;border-radius:20px;padding:0;width:min(460px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#phdlg::backdrop{background:rgba(10,30,20,.55)}
+.phbox{padding:20px;display:flex;flex-direction:column;gap:12px;position:relative}
+.phbox h2{margin:0;padding-inline-end:40px}
+.phbox .x{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:1rem}
+.phbox .pn{margin:0;color:var(--muted);font-size:.9rem}
+.phbox .pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.phbox .pick label{cursor:pointer}
+.phbox .pick input{position:absolute;width:1px;height:1px;opacity:0}
+.phbox ul{margin:0;padding-inline-start:20px;color:var(--muted);font-size:.88rem}
+.phbox .prev{max-height:260px;width:100%;object-fit:contain;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.phbox .consent{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;line-height:1.45;background:var(--brand-soft);border-radius:12px;padding:12px}
+.phbox .consent input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--brand)}
+.phbox .btn[disabled]{opacity:.45;cursor:not-allowed}
+.phbox .msg{margin:0;font-weight:700}.phbox .msg.err{color:var(--red)}.phbox .msg.ok{color:var(--brand)}
+@media (max-width:600px){
+  .helpbar{gap:10px;padding:14px;border-radius:16px}.helpbar .ic{font-size:1.6rem}
+  .helpbar h2{font-size:1.12rem}.helpbar p{font-size:.9rem;line-height:1.5}
+  .phbox{padding:16px;gap:10px}.phbox .prev{max-height:180px}.phbox ul{font-size:.82rem}
+}
 </style>
 </head>
 <body>
@@ -280,6 +315,15 @@ body.docked footer{padding-bottom:96px}
 
 <main class="wrap">
   <section class="page" id="pg-home">
+    <section class="helpbar" id="helpbar" hidden aria-labelledby="helpbar-t">
+      <span class="ic" aria-hidden="true">📸</span>
+      <div>
+        <h2 id="helpbar-t">עזרו לנו להשלים את תמונות המוצרים!</h2>
+        <p>לחלק מהמוצרים באתר עדיין אין תמונה. אנחנו מקפידים להציג רק תמונות שמותר לנו להציג, ולכן כשאין תמונה למוצר, זה כנראה בגלל זכויות יוצרים.</p>
+        <p>כאן אתם יכולים לעזור: במקום התמונה החסרה מופיע <span class="plus" aria-hidden="true">+</span>. לוחצים, מצלמים את המוצר בטלפון ושולחים. אנחנו נדאג לרקע לבן ונקי, ואחרי בדיקה התמונה תעלה לאתר לטובת כל הקונים.</p>
+        <p>תודה שאתם עוזרים לכולם לחסוך! 💚</p>
+      </div>
+    </section>
     <div class="hero">
       <div class="txt">
         <h1>משווים מחירים.<br>חוסכים בכל קנייה.</h1>
@@ -328,6 +372,8 @@ body.docked footer{padding-bottom:96px}
   </div>
 </footer>
 
+<dialog id="phdlg" aria-labelledby="ph-t"><div class="phbox" id="phbox"></div></dialog>
+
 <div class="dock" id="dock"><div class="wrap"><div class="txt" id="docktxt"></div><a class="btn" href="#/cart" id="dockbtn">לסל ולהשוואה</a></div></div>
 
 <script>
@@ -343,6 +389,7 @@ function sname(s){return s.online?"קנייה אונליין":s.name}
 function logo(chain,cls=""){const ini=esc((chain||"?").trim()[0]||"?");
   return `<span class="clogo ${cls}" style="--c:${chainColor(chain)}"><b>${ini}</b></span>`}
 
+let PHOTO_API="",photoSent=ls.get("photoSent",[]);
 let INDEX=null,CITY=null,IMAGES={},showAllStores=false,showAllPharm=false,PAGE="home";
 let basket=ls.get("basket2",{});
 let favs=ls.get("favs",[]);
@@ -482,7 +529,10 @@ const GENERIC=[
 const EXTRA_IMG=[];
 function nextImg(el){const l=(el.dataset.alt||"").split("|").filter(Boolean);if(l.length){el.dataset.alt=l.slice(1).join("|");el.src=l[0]}
   else el.replaceWith(Object.assign(document.createElement("span"),{className:el.dataset.pc||"ph",textContent:el.dataset.ph}))}
+// no photo yet: a + button that opens the photo dialog (only once the photo inbox is set up)
+const canAddPhoto=(code,name)=>!!PHOTO_API&&!imgSrcs(code,name).length;
 function thumb(code,name){const l=imgSrcs(code,name),ph=esc((name||"?").trim()[0]||"?"),pc="ph";
+  if(!l.length&&PHOTO_API)return `<div class="thumb">${photoSent.includes(code)?`<span class="sent">✓ שלחתם תמונה<br>תודה!</span>`:`<button class="addph" data-act="photo" data-c="${esc(code)}" data-n="${esc(name||"")}" aria-label="הוספת תמונה למוצר ${esc(name||"")}"><b aria-hidden="true">+</b>צלמו תמונה</button>`}</div>`;
   return `<div class="thumb">${l.length?`<img loading="lazy" alt="" src="${l[0]}" data-alt="${l.slice(1).join("|")}" data-ph="${ph}" data-pc="${pc}" onerror="nextImg(this)">`:`<span class="${pc}">${ph}</span>`}</div>`}
 const plink=code=>"#/p/"+encodeURIComponent(code);
 
@@ -490,6 +540,7 @@ async function boot(){
   try{INDEX=await (await fetch("data/index.json",{cache:"no-cache"})).json()}
   catch(e){$("meta").textContent="לא הצלחנו לטעון את הנתונים. נסו לרענן את הדף.";route();return}
   fetch("data/images.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{IMAGES=j;renderPage()}).catch(()=>{});
+  fetch("data/photo-upload.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{PHOTO_API=(j.url||"").trim();$("helpbar").hidden=!PHOTO_API||!!$("q").value.trim();renderPage()}).catch(()=>{});
   const sel=$("city");
   INDEX.cities.slice().sort((a,b)=>a.name.localeCompare(b.name,"he")).forEach(c=>sel.add(new Option(c.name,c.name)));
   sel.value=ls.get("city","ירושלים"); if(!sel.value)sel.selectedIndex=0;
@@ -546,7 +597,7 @@ function catRow(on){return `<div class="catrow"><a class="cat${on?"":" on"}" hre
 function byPopular(filter){const ids=[];for(let i=0;i<CITY.products.length;i++)if(!filter||filter(i))ids.push(i);ids.sort((a,b)=>CITY.carry[b]-CITY.carry[a]);return ids}
 
 function renderHome(){
-  document.querySelector(".hero").hidden=!!$("q").value.trim();
+  document.querySelector(".hero").hidden=!!$("q").value.trim();$("helpbar").hidden=!PHOTO_API||!!$("q").value.trim();
   const box=$("home");if(!CITY){box.innerHTML=`<h2>קטגוריות מוצרים</h2>${catTiles()}<div style="margin-top:20px">${waitBox()}</div>`;return}
   const t=$("q").value.trim();
   if(t){const hits=find(t,60);
@@ -576,7 +627,7 @@ function grid(ids){return `<div class="grid">${ids.map(i=>{const p=CITY.products
   const st=CITY.stores[CITY.minStore[i]]||{},more=CITY.carry[i]-1;
   return `<article class="prod">
     <button class="heart${f?" on":""}" data-act="fav" data-c="${esc(p[0])}" aria-label="${f?"הסר ממועדפים":"הוסף למועדפים"}" aria-pressed="${f}">${f?"♥":"♡"}</button>
-    <a class="pimg" href="${plink(p[0])}" tabindex="-1">${thumb(p[0],p[1])}</a>
+    ${canAddPhoto(p[0],p[1])?`<div class="pimg">${thumb(p[0],p[1])}</div>`:`<a class="pimg" href="${plink(p[0])}" tabindex="-1">${thumb(p[0],p[1])}</a>`}
     <a class="pname" href="${plink(p[0])}" title="${esc(p[1])}">${esc(p[1])}</a>
     <div class="pmeta">${esc([p[2],p[3]].filter(Boolean).join(" · "))||"&nbsp;"}</div>
     <div class="cheap">${logo(st.chain,"sm")}<span>${more>0?"הכי זול ב":"רק ב"}${esc(st.chain||"")}</span></div>
@@ -730,7 +781,62 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
   else if(a==="bminus"){const b=basket[el.dataset.c];if(--b.q<=0)delete basket[el.dataset.c];save()}
   else if(a==="tobest")$("rtitle").scrollIntoView({behavior:"smooth",block:"start"});
   else if(a==="back"){navs>0?history.back():location.hash="#/"}
+  else if(a==="photo")openPhoto(el.dataset.c,el.dataset.n);
+  else if(a==="phclose")$("phdlg").close();
+  else if(a==="phsend")sendPhoto();
 });
+
+/* ---------- visitors' product photos ----------
+   The photo is shrunk in the browser (which also drops the location and other details a phone stores in it)
+   and sent to the site's photo inbox, a Google Apps Script (photo-inbox/Code.gs). There it is cleaned
+   (white background, no price stickers) and sent to the site owner, who approves or rejects it.
+   Only approved photos are added to the site, by the hourly update (scripts/import_photos.py). */
+let PH=null;
+function openPhoto(code,name){
+  PH={code,name,img:null};
+  $("phbox").innerHTML=`<button type="button" class="x" data-act="phclose" aria-label="סגירה">✕</button>
+    <h2 id="ph-t">📸 הוספת תמונה למוצר</h2>
+    <p class="pn"><b>${esc(name)}</b> · ברקוד ${esc(code)}</p>
+    <div class="pick">
+      <label class="btn"><input type="file" accept="image/*" capture="environment" id="phcam">📷 צלמו תמונה</label>
+      <label class="btn soft"><input type="file" accept="image/*" id="phgal">🖼️ מהגלריה</label>
+    </div>
+    <ul><li>צלמו את המוצר מלפנים, שלם ובאור טוב.</li><li>בלי אנשים ובלי פרטים אישיים בתמונה.</li><li>לא צריך רקע מיוחד: את הרקע ומדבקות המחיר אנחנו מנקים.</li></ul>
+    <img class="prev" id="phprev" alt="התמונה שבחרתם" hidden>
+    <label class="consent"><input type="checkbox" id="phok"><span>אני מאשר/ת שצילמתי את התמונה בעצמי ושהיא שלי, ונותן/ת לסלסה פראייר רשות, ללא תשלום וללא הגבלת זמן, לערוך אותה ולהציג אותה בקטלוג המוצרים באתר. <a href="terms.html#photos" target="_blank">פרטים</a></span></label>
+    <button type="button" class="btn" id="phsend" data-act="phsend" disabled>שליחה לבדיקה</button>
+    <p class="msg" id="phmsg" role="status"></p>`;
+  const upd=()=>{$("phsend").disabled=!(PH.img&&$("phok").checked)};
+  $("phok").onchange=upd;
+  for(const id of ["phcam","phgal"])$(id).onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    msg("מכינים את התמונה…");PH.img=null;upd();
+    try{PH.img=await shrink(f);$("phprev").src="data:image/jpeg;base64,"+PH.img;$("phprev").hidden=false;msg("")}
+    catch(err){msg(err.message||"לא הצלחנו לקרוא את התמונה. נסו שוב.",true)}
+    upd()};
+  $("phdlg").showModal();
+}
+function msg(t,err,ok){const m=$("phmsg");if(!m)return;m.textContent=t;m.className="msg"+(err?" err":"")+(ok?" ok":"")}
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("הקובץ הזה הוא לא תמונה שאפשר לפתוח. נסו לצלם שוב."));i.src=url});
+    const w=im.naturalWidth,h=im.naturalHeight;
+    if(Math.min(w,h)<400)throw new Error("התמונה קטנה מדי. צלמו את המוצר מקרוב יותר.");
+    const k=Math.min(1,1600/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);
+    const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+    return c.toDataURL("image/jpeg",.86).split(",")[1]}
+  finally{URL.revokeObjectURL(url)}
+}
+async function sendPhoto(){
+  if(!PH||!PH.img||!$("phok").checked)return;
+  $("phsend").disabled=true;msg("שולחים…");
+  let j=null;
+  try{j=await (await fetch(PHOTO_API,{method:"POST",body:JSON.stringify({action:"upload",barcode:PH.code,name:PH.name,image:PH.img,consent:true})})).json()}catch(e){}
+  if(j&&j.ok){photoSent.push(PH.code);ls.set("photoSent",photoSent.slice(-300));
+    $("phbox").querySelectorAll(".pick,ul,.consent,#phsend").forEach(x=>x.hidden=true);
+    msg(j.dup?"כבר קיבלנו תמונה למוצר הזה והיא בבדיקה. תודה רבה!":"תודה רבה! 🙏 התמונה נשלחה לבדיקה, ואחרי אישור היא תופיע באתר.",false,true);
+    renderPage();return}
+  msg(j&&j.error==="busy"?"יש עומס כרגע. נסו שוב בעוד כמה דקות.":"השליחה לא הצליחה. בדקו את החיבור ונסו שוב.",true);$("phsend").disabled=false;
+}
 let timer;$("q").oninput=()=>{clearTimeout(timer);if(PAGE!=="home"&&$("q").value.trim()){location.hash="#/";return}timer=setTimeout(renderHome,150)};
 $("q").onkeydown=e=>{if(e.key==="Enter")$("q").blur()};
 // logo / "ראשי": always land on a clean home screen with an empty search
