@@ -178,6 +178,8 @@ h2 small,h1 small{font-family:var(--body);font-weight:500;color:var(--muted);fon
 .tot small{color:var(--muted);font-size:.78rem;white-space:nowrap}
 .st.best .tot b,.st.best .tot small{color:var(--brand);font-weight:800}
 .winner{font-size:.8rem;font-weight:800;color:var(--brand)}
+.onl{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:999px;background:#e3f0ff;color:#1b5fb4;vertical-align:middle}
+.grp{margin:18px 0 8px;font-size:.95rem;color:var(--red)}.grp small{display:block;font-weight:400;font-size:.78rem;color:var(--muted,#667);margin-top:2px}
 .pharmh{margin:26px 0 10px;font-size:1.1rem}.pharmh small{display:block;font-weight:400;font-size:.8rem;color:var(--muted,#667);margin-top:4px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--brand-soft);color:var(--brand)}
@@ -669,18 +671,22 @@ function topRank(){return rank(false)||rank(true)}
 function storeCards(R,all,act,pharm){
   const {rows}=R,best=rows[0],full=rows.filter(r=>r.cnt.none===best.cnt.none),worst=full[full.length-1];
   const shown=all?rows:rows.slice(0,pharm?5:8);
+  // stores are ranked first by how many basket items they don't sell, then by full price (delivery included):
+  // a header marks each step so a cheaper-looking store further down is clearly one that lacks items
+  const grp=n=>n===0?"":n===1?"חסר מוצר אחד מהסל":`חסרים ${n} מוצרים מהסל`;
   let html=shown.map((r,k)=>{const tags=[];
-    if(r.cnt.none)tags.push(`<span class="tag r">${r.cnt.none} לא נמכרים בסניף</span>`);
+    const head=(k===0?r.cnt.none>0:r.cnt.none!==shown[k-1].cnt.none)?`<h4 class="grp">${k===0?"אף סניף לא מוכר את כל הסל · ":""}${grp(r.cnt.none)}<small>${k===0?"המחיר לא כולל את המוצרים החסרים":"מדורגים אחרי הסניפים שמוכרים יותר מהסל, כי המחיר שלהם לא כולל את המוצרים החסרים"}</small></h4>`:"";
+    if(r.cnt.none){const miss=r.lines.filter(l=>l.st==="none");tags.push(`<span class="tag r">${miss.length===1?`לא נמכר בסניף: ${esc(basket[miss[0].code].name)}`:`${r.cnt.none} לא נמכרים בסניף`}</span>`)}
     if(r.cnt.out)tags.push(`<span class="tag r">${r.cnt.out} כנראה חסרים</span>`);
     if(r.cnt.maybe)tags.push(`<span class="tag a">${r.cnt.maybe} לא בטוח במלאי</span>`);
     if(!r.cnt.none&&!r.cnt.out&&!r.cnt.maybe)tags.push('<span class="tag">הכל במלאי</span>');
     const same=r.cnt.none===best.cnt.none;
     const note=k===0?(worst!==best?`חוסכים ${fmt(worst.total-best.total)}`:"הכי זול"):same?`+${fmt(r.total-best.total)}`:"חסרים מוצרים";
-    return `<div class="st${k===0?" best":""}"${k===0&&!pharm?' id="beststore"':""}>
+    return `${head}<div class="st${k===0?" best":""}"${k===0&&!pharm?' id="beststore"':""}>
       ${k===0?`<div class="winner">${pharm?"💊 רשת הפארם הכי זולה בעיר":"🏆 הסל הכי זול בעיר"}</div>`:""}
       <div class="top"><span class="rank">${k+1}</span>${logo(r.s.chain)}
-      <div class="who"><b>${esc(r.s.chain)} · ${esc(sname(r.s))}</b><small>${r.s.online?`🚚 כולל משלוח ${fmt(r.s.online)}`:esc(r.s.address||r.s.sub||"")}</small></div>
-      <div class="tot"><b>${fmt(r.total)}</b><small>${note}</small></div></div>
+      <div class="who"><b>${r.s.online?`<span class="onl">אונליין</span> ${esc(r.s.chain)}`:`${esc(r.s.chain)} · ${esc(sname(r.s))}`}</b><small>${r.s.online?`🚚 כולל משלוח ${fmt(r.s.online)}`:esc(r.s.address||r.s.sub||"")}</small></div>
+      <div class="tot"><b>${fmt(r.total)}</b><small>${r.s.online?"כולל משלוח · ":""}${note}</small></div></div>
       <div class="tags">${tags.join("")}</div>
       <details><summary>פירוט לפי מוצר</summary><table class="lines">${r.s.online?`<tr><td>🚚</td><td>דמי משלוח<small>מחיר משוער, משתנה לפי חלון הזמן ואזור המשלוח</small></td><td class="n">${fmt(r.s.online)}</td></tr>`:""}${r.lines.map(l=>{const b=basket[l.code],s=ST[l.st];
         return `<tr><td class="${s[2]}">${s[0]}</td><td>${esc(b.name)}${l.q>1?" ×"+l.q:""}<small>${l.v&&l.v[2]?`<span class="ppromo">🏷️ ${esc(promoTxt(l.v))}</span> · `:""}${s[1]}${l.v&&l.v[1]>=0?" · נמכר לאחרונה "+(l.v[1]===0?"היום":l.v[1]===1?"אתמול":"לפני "+l.v[1]+" ימים"):""}</small></td><td class="n">${l.v?fmt(lineCost(l.v,l.q)):""}</td></tr>`}).join("")}</table></details></div>`}).join("");
