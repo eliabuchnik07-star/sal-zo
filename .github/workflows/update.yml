@@ -22,6 +22,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    env:
+      TZ: Asia/Jerusalem  # Israel time for "עודכן" on the site, and for comparing with the Israeli price files' times
     steps:
       - uses: actions/checkout@v4
         with:
