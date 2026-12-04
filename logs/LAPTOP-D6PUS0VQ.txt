@@ -1,11 +1,1 @@
-run started 2026-12-04T00:18, finished 2026-12-04T00:36
-hazi hinam: 13 stores, 13 price files, 13 promo files
-uploaded hazihinam 13 stores
-carrefour: 141 stores, 1 price files, 1 promo files
-skipped carrefour: only 1 stores now, 140 last time; keeping the previous upload
-failed victory victory: no files published on laibcatalog right now
-failed mahsaneihashuk mahsaneihashuk: no files published on laibcatalog right now
-failed hcohen hcohen: no files published on laibcatalog right now
-super-pharm: 274 stores, 273 price files, 273 promo files
-uploaded superpharm 273 stores
-asked GitHub to update the site
+run started 2026-12-04T15:15, still running
