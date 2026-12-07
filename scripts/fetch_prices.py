@@ -46,7 +46,46 @@ CITY = {
     "1137": "קרית יערים", "565": "אזור", "26": "ראש פינה", "1113": "צור הדסה",
 }
 
+MAIN_CITIES = dict(CITY)  # guess_city looks for these names only (short village names would match by mistake)
 UNKNOWN = {}  # city codes we have no name for (printed for maintenance)
+
+# Codes missing above are looked up in the CBS list of all localities (data.gov.il), so no branch is dropped only
+# because its town is not in CITY. If that site cannot be reached, these codes (each read from a branch whose name
+# says the town, 2026-12-07) still work.
+CBS_URL = "https://data.gov.il/api/3/action/datastore_search?resource_id=5c78e9fa-c2e2-4771-93ff-7f400a12f7ba&limit=5000"
+CITY_FALLBACK = {
+    "47": "כפר תבור", "9200": "בית שאן", "99": "מצפה רמון", "2720": "טירה", "8800": "שפרעם", "7500": "סח'נין",
+    "502": "ירכא", "386": "דרורים", "194": "משמר השרון", "1165": "שילת", "2730": "טייבה", "654": "כפר קרע",
+    "139": "עין שמר", "1271": "להבים", "1319": "בת חפר", "587": "סביון", "1050": "בית חשמונאי", "276": "צור משה",
+    "316": "כפר נטר", "1306": "צור יגאל", "155": "באר טוביה", "2006": "כנות",
+}
+_CBS = None
+
+
+def _clean_city(name):
+    return " ".join(name.replace("קריית", "קרית").split()).replace(" - ", "-").replace(" -", "-").replace("- ", "-")
+
+
+def cbs_city(code):
+    """CBS locality code -> name, for codes that are not in CITY. Adds it to CITY so the branch is kept."""
+    global _CBS
+    if _CBS is None:
+        _CBS = {}
+        try:
+            with urllib.request.urlopen(urllib.request.Request(CBS_URL, headers=UA), timeout=40) as resp:
+                recs = json.loads(resp.read())["result"]["records"]
+            for r in recs:
+                k = next((k for k in r if "סמל" in k), None)
+                n = next((k for k in r if k.startswith("שם_ישוב") and "לועזי" not in k), None)
+                if k and n and str(r[k]).strip().isdigit() and str(r[n]).strip():
+                    _CBS[str(int(r[k]))] = _clean_city(str(r[n]))
+            print(f"CBS locality list: {len(_CBS)} names", file=sys.stderr)
+        except Exception as e:
+            print("CBS locality list not available:", e, file=sys.stderr)
+    name = _CBS.get(code) or CITY_FALLBACK.get(code)
+    if name:
+        CITY[code] = name
+    return name
 
 # Online stores (StoreType 2 in the store files). They get a delivery fee added to the basket total.
 ONLINE_RE = re.compile(r"אונליין|און ?-? ?ליין|ONLINE|אינטרנט|ליקוט|משלוחים", re.I)
@@ -248,6 +287,8 @@ def shufersal():
             if online and "shufersal-" + sid in NATIONAL_ONLINE:
                 city = next(iter(CITY))
             if city not in CITY:
+                city = resolve_city(city, name, s.findtext("Address") or "")
+            if city not in CITY:
                 UNKNOWN.setdefault(city, (s.findtext("StoreName") or "") + " / שופרסל")
                 continue
             stores[sid] = {"id": "shufersal-" + sid, "chain": chain, "sub": subname, "name": name,
@@ -333,11 +374,20 @@ CHAIN_BY_NAME = {"supersapir": [(re.compile(r"נטו"), "נטו חיסכון")]}
 NOT_A_BRANCH = re.compile(r"^\s*(וולט|מחסן)")
 
 
+def resolve_city(city, name, address):
+    """City field -> a code in CITY: a known code, a code from the CBS list, or a town found in the store's texts."""
+    if city.isdigit() and int(city) > 0:
+        city = str(int(city))
+        if city in CITY or cbs_city(city):
+            return city
+    return guess_city(city + " " + name + " " + address)  # City=0, or a town name instead of a code
+
+
 def guess_city(text_):
     """Some chains publish City=0. Find a known city name inside the store name or address."""
     t = " " + text_.replace("קריית", "קרית").replace("-", " ").replace("*", " ") + " "
     best = None
-    for code, name in CITY.items():
+    for code, name in MAIN_CITIES.items():
         for variant in {name, name.split("-")[0]}:
             if f" {variant} " in t or f" {variant}," in t or t.rstrip().endswith(" " + variant):
                 if best is None or len(variant) > len(CITY[best]):
@@ -363,7 +413,7 @@ def parse_stores(xml, chain_key, chain_name):
         if online and (f"{chain_key}-{sid}" in NATIONAL_ONLINE or f"{chain_key}-{sid}" in ONLINE_COVER):
             city = next(iter(CITY))  # placeholder: main() places it in every city it delivers to
         if city not in CITY:
-            city = guess_city(g("StoreName") + " " + g("Address"))
+            city = resolve_city(city, g("StoreName"), g("Address"))
         if city not in CITY:
             UNKNOWN.setdefault(city, g("StoreName") + " / " + chain_name)
             continue
@@ -584,6 +634,59 @@ def write_city(n, city, rows, today, cats=None, report=None):
     return len(products)
 
 
+# A chain's portal is sometimes empty for hours (Osher Ad published no prices from midnight on 2026-12-07, so it
+# vanished from the site). Each run saves every branch's prices here; a branch missing from a later run keeps its last
+# prices for up to KEEP_HOURS instead of disappearing. Kept between runs by actions/cache (update.yml).
+LAST_GOOD = os.environ.get("LAST_GOOD", os.path.join(ROOT, ".last-good", "stores.json.gz"))
+KEEP_HOURS = 36
+
+
+def carry_over(rows, now=None):
+    """rows: this run's (store, items). Returns rows + recent branches this run did not get, and saves them all.
+    File: one JSON line per chain's product table ({"products": {chain: {code: [name, maker, unit]}}}), then one
+    line per branch: [store, last seen, [[code, price, date], ...]]."""
+    now = now or dt.datetime.now()
+    live = {s["id"] for s, _ in rows}
+    out, kept, seen = list(rows), [], {s["id"]: now.isoformat(timespec="minutes") for s, _ in rows}
+    try:
+        with gzip.open(LAST_GOOD, "rt", encoding="utf-8") as f:
+            prods = json.loads(f.readline())["products"]
+            for line in f:
+                s, when, r = json.loads(line)
+                if s["id"] in live or now - dt.datetime.fromisoformat(when) > dt.timedelta(hours=KEEP_HOURS):
+                    continue
+                table = prods[s["id"].split("-")[0]]
+                # promotions are left out: a deal from an old file may have ended
+                out.append((s, {c: (p, *table[c], d) for c, p, d in r}))
+                seen[s["id"]] = when
+                kept.append(s["chain"])
+        del prods
+    except FileNotFoundError:
+        pass
+    except Exception as e:
+        print("last-good file unreadable:", e, file=sys.stderr)
+    if kept:
+        print("kept last prices (not in this run):",
+              json.dumps({c: kept.count(c) for c in set(kept)}, ensure_ascii=False), file=sys.stderr)
+    products = {}
+    for s, items in out:
+        table = products.setdefault(s["id"].split("-")[0], {})
+        for c, v in items.items():
+            if c not in table:
+                table[c] = list(v[1:4])
+    try:
+        os.makedirs(os.path.dirname(LAST_GOOD), exist_ok=True)
+        with gzip.open(LAST_GOOD + ".tmp", "wt", encoding="utf-8", compresslevel=5) as f:
+            f.write(json.dumps({"products": products}, ensure_ascii=False, separators=(",", ":")) + "\n")
+            for s, items in out:
+                r = [[c, v[0], v[4]] for c, v in items.items()]
+                f.write(json.dumps([s, seen[s["id"]], r], ensure_ascii=False, separators=(",", ":")) + "\n")
+        os.replace(LAST_GOOD + ".tmp", LAST_GOOD)
+    except Exception as e:
+        print("could not save last-good file:", e, file=sys.stderr)
+    return out
+
+
 def main():
     os.makedirs(os.path.join(DATA, "city"), exist_ok=True)
     rows = []
@@ -599,6 +702,7 @@ def main():
     if not rows:
         sys.exit("no data fetched")
     rows = [(s, items) for s, items in rows if len(items) >= 300]  # skip kiosks / broken files
+    rows = carry_over(rows)
     by_city = {}
     national = [(s, items) for s, items in rows if s["id"] in NATIONAL_ONLINE]
     covered = [(s, items) for s, items in rows if s["id"] in ONLINE_COVER]
@@ -624,7 +728,9 @@ def main():
     report = {}
     cities = []
     # stable file name per city (its CBS code), so an open page never loads another city's file
-    code_of = {name: code for code, name in CITY.items()}
+    code_of = {}
+    for code, name in CITY.items():  # first code wins, so a city never moves to another file
+        code_of.setdefault(name, code)
     for city in sorted(by_city):
         n = code_of[city]
         count = write_city(n, city, by_city[city], today, cats, report)
