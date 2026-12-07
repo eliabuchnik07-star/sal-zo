@@ -1,0 +1,198 @@
+"""Product kinds for the basket comparison, fresh/frozen for meat, fish and poultry, and badatz kashrut.
+
+Owner's request (2026-12-07):
+- A shopper who puts "fresh chicken breast" in the basket wants the cheapest fresh chicken breast in each
+  chain, not one exact barcode. So meat, poultry and fish products get a KIND ("חזה עוף", "אנטריקוט",
+  "פילה סלמון"...) and a STATE (fresh / frozen). In the basket each chain is priced with its cheapest
+  product of the same kind and the same state, per kilo, for the same amount.
+  Fresh and frozen never replace each other.
+- Meat, fish and poultry are split into fresh and frozen on the category page.
+- "Badatz only": the price files have no kashrut field, so badatz is detected only where the chain writes
+  it in the product name (or the manufacturer field). Hechsherim counted (owner's list): בד"ץ in general,
+  הרב מחפוד (בד"ץ יורה דעה), עטרה, חב"ד, הרב עדני, הרב רובין, תפארת ישראל, חסלט.
+
+Run directly to test one name:  python3 scripts/kinds.py "חזה עוף טרי בד"ץ 1 ק"ג" "1 ק\"ג"
+"""
+import re, sys
+
+# ---------- text ----------
+def _norm(s):
+    s = (s or "").lower()
+    s = re.sub(r"[\"'`״׳]", "", s)
+    s = re.sub(r"(\d)([א-ת])", r"\1 \2", s)
+    s = re.sub(r"([א-ת])(\d)", r"\1 \2", s)
+    s = re.sub(r"\.(?!\d)", " ", s)              # "קפוא." -> "קפוא", keeps 0.5
+    s = re.sub(r"[^\w%.]+", " ", s)
+    return " " + " ".join(s.split()) + " "
+
+
+# ---------- badatz ----------
+BADATZ = re.compile(
+    r" (ב?בדץ|בד ץ|מחפוד|יורה דעה|עטרה|ב?חבד|עדני|רובין|תפארת ישראל|חסלט|מהדרין בדץ) ")
+
+
+def is_badatz(name, manufacturer=""):
+    return bool(BADATZ.search(_norm(name)) or BADATZ.search(_norm(manufacturer)))
+
+
+# ---------- fresh / frozen ----------
+FROZEN = re.compile(r" (קפוא|קפואה|קפואים|קפואות|מוקפא|מוקפאת|מוקפאים|מוקפאות|קפ|קפו|iqf|בהקפאה) ")
+FRESH = re.compile(r" (טרי|טריה|טריים|טריות|מצונן|מצוננת|מצוננים) ")
+
+
+def state(name, manufacturer=""):
+    """'f' frozen, 't' fresh, '' unknown (the name doesn't say)"""
+    n = _norm(name)
+    if FROZEN.search(n) or "קפוא" in n or "מוקפא" in n or "קפוא" in _norm(manufacturer):
+        return "f"
+    if FRESH.search(n):
+        return "t"
+    return ""
+
+
+# ---------- kinds (meat, poultry, fish) ----------
+# (kind, pattern that must appear in the name). Checked in order, first match wins.
+_K = [
+    # poultry
+    ("שניצל עוף", r"שניצל (עוף|מחזה)|שניצלונים|שניצל טרי|שניצל דק"),
+    ("שניצל הודו", r"שניצל הודו"),
+    ("חזה הודו", r"חזה הודו|פילה הודו"),
+    ("חזה עוף עם עצם", r"(חזה עוף|חזה) (שלם|עם עצם)|חזה עוף טרי שלם|חזה עוף טרי עם עצם|חזה עוף קפוא שלם|חזה עוף קפוא עם עצם"),
+    ("חזה עוף", r"חזה עוף|חזות עוף|פילה חזה|פילה עוף|חזה פרוס|חזה עוף פרוס|חזה ללא עור"),
+    ("פרגית", r"פרגית|פרגיות|סטייק פרגית"),
+    ("שוקיים", r"שוקיים|שוק עוף|שוקי עוף|שוקיות"),
+    ("כרעיים", r"כרעיים|כרע עוף|כרעי עוף|כרע שלם|כרעים"),
+    ("ירכיים", r"ירכיים|ירך עוף|ירכי עוף"),
+    ("כנפיים", r"כנפיים|כנף עוף|כנפי עוף"),
+    ("עוף שלם", r"עוף שלם|עוף טרי שלם|עוף לצלייה|עוף בתפזורת|עוף מנוקה|עוף פרוק|עוף מפורק"),
+    ("כבד עוף", r"כבד עוף|כבדי עוף"),
+    ("לבבות עוף", r"לבבות עוף|לבבות"),
+    ("קורקבנים", r"קורקבנים|קורקבן"),
+    ("שוק הודו", r"שוק הודו|שוקי הודו"),
+    ("טחון עוף", r"טחון עוף|עוף טחון"),
+    ("טחון הודו", r"טחון הודו|הודו טחון"),
+    # beef / lamb
+    ("בשר טחון", r"בשר טחון|טחון בקר|בקר טחון|טחון עגל|טחון בשר|בשר בקר טחון|טחון מעורב"),
+    ("אנטריקוט", r"אנטריקוט|אנטרקוט"),
+    ("סינטה", r"סינטה|סינטא"),
+    ("פילה בקר", r"פילה בקר|פילה עגל|פילה מדומה"),
+    ("שייטל", r"שייטל"),
+    ("צלי כתף", r"צלי כתף|כתף בקר|כתף עגל|צלי בקר|צלי עגל"),
+    ("אסאדו", r"אסאדו|אסדו|שפונדרה"),
+    ("צלעות", r"צלעות בקר|צלעות עגל|צלע בקר|ספריבס"),
+    ("חזה בקר", r"חזה בקר|בריסקט|חזה עגל"),
+    ("אוסובוקו", r"אוסובוקו|אוסבוקו"),
+    ("בשר לגולש", r"לגולש|גולש|בשר לבישול|קוביות בקר|בשר בקר קוביות"),
+    ("כבד בקר", r"כבד בקר|כבד עגל"),
+    ("לשון", r"לשון בקר|לשון עגל"),
+    ("טלה", r"טלה|כבש"),
+    # fish
+    ("סלמון", r"סלמון|סלומון"),
+    ("אמנון", r"אמנון|מושט"),
+    ("דניס", r"דניס"),
+    ("לברק", r"לברק"),
+    ("בורי", r"בורי"),
+    ("בקלה", r"בקלה|מרלוזה"),
+    ("הייק", r"הייק|נסיכה|נסיכת הנילוס"),
+    ("טונה טרייה", r"טונה אדומה|סטייק טונה|פילה טונה"),
+    ("קרפיון", r"קרפיון"),
+    ("פלמידה", r"פלמידה"),
+    ("מקרל", r"מקרל"),
+    ("סרדינים", r"סרדינים|סרדין"),
+    ("שרימפס", r"שרימפס|חסילון|חסילונים"),
+]
+KINDS = [(k, re.compile(r" (" + p + r") ")) for k, p in _K]
+# names that look like a kind but are another (processed) product
+NOT_RAW = re.compile(
+    r" (מעושן|מעושנת|מעושנים|מבושל|מבושלת|ממולא|ממולאת|ממולאים|מטוגן|מטוגנים|בציפוי|מצופה|פריך|פריכים|צלוי|צלויה|"
+    r"מוכן|מוכנה|כבוש|כבושה|במרינדה|ברוטב|בשמן|במים|שימורים|נקניק|נקניקיות|פסטרמה|נאגטס|קציצות|בטעם|תיבול|מתובל|"
+    r"מתובלת|מתובלים|בתיבול|במילוי|בצק|פשטידה|מאפה|מרק|ציר|אבקת|חטיף|לכלב|לחתול|כלבים|חתולים|גור|סלט|ממרח|כרוכים|"
+    r"עישון|נקנקיות|קריספי|מעושנות|צמחוני|צמחונית|צמחי|טבעוני|סויה|טבעול|הצומח|מהצומח|המבורגר|המבורגרים|בורגר|קבב|לחמנית|לחמניות|"
+    r"בפירורי|פירורי|שווארמה|פסטרמת|קרפצו|ביצי|טבעות|אצבעות|דגיגונים|סושי|גפילטע|מגורר|מעדן|סלמי) ")
+
+
+def kind(name):
+    n = _norm(name)
+    if NOT_RAW.search(n):
+        return ""
+    for k, rx in KINDS:
+        if rx.search(n):
+            return k
+    return ""
+
+
+# ---------- amount in kilos ----------
+_KG = re.compile(r" (\d+(?:\.\d+)?) ?(קג|קילו|קילוגרם|kg|ק ג) ")
+_G = re.compile(r" (\d+(?:\.\d+)?) ?(גרם|גר|ג|gr|g|גרמים) ")
+
+
+def kilos(name, unit):
+    """Kilos in one priced unit: 1 for a product priced per kilo, 0.5 for a 500 g pack, 0 if unknown."""
+    u = _norm(unit)
+    order = (_norm(name), u) if u.strip() in ("1 קילוגרם", "1 קג", "1 ק ג", "1 קילו") else (u, _norm(name))
+    for s in order:
+        m = _KG.search(s)
+        if m:
+            v = float(m.group(1))
+            if 0.05 <= v <= 10:
+                return round(v, 3)
+        m = _G.search(s)
+        if m:
+            v = float(m.group(1)) / 1000
+            if 0.05 <= v <= 10:
+                return round(v, 3)
+    if re.search(r" (לקג|לקילו|לק ג|במשקל|שקילה) ", _norm(name)):
+        return 1.0
+    return 0
+
+
+def _median(v):
+    v = sorted(v)
+    return v[len(v) // 2] if v else 0
+
+
+def annotate(products, prices=None):
+    """products: [[code, name, manufacturer, unit, category], ...] after quality.fix_city.
+    Returns the extra city fields:
+      sub:  {index: 't'|'f'} for meat/poultry/fish (fresh / frozen, missing = not marked)
+      kind: {index: [kind, kilos]} for raw meat, poultry and fish whose amount is known
+      bz:   [index, ...] products marked badatz in their name"""
+    sub, kinds, bz = {}, {}, []
+    for i, p in enumerate(products):
+        name, manu, unit = p[1], p[2], p[3]
+        cat = p[4] if len(p) > 4 else None
+        if is_badatz(name, manu):
+            bz.append(i)
+        if cat != "meat":
+            continue
+        st = state(name, manu)
+        if st:
+            sub[i] = st
+        k = kind(name)
+        kg = kilos(name, unit) if k else 0
+        if k and kg:
+            kinds[i] = [k + ("|" + st if st else ""), kg]
+    # a price per kilo far from the usual for its kind means the amount was misread (or it is another
+    # product): such products are left out of substitutes, they are still compared by barcode
+    if prices:
+        per = {}
+        for row in prices:
+            for r in row:
+                if r[0] in kinds:
+                    per.setdefault(r[0], []).append(r[1] / kinds[r[0]][1])
+        own = {i: _median(v) for i, v in per.items()}
+        by_kind = {}
+        for i, m in own.items():
+            by_kind.setdefault(kinds[i][0].split("|")[0], []).append(m)
+        kmed = {k: _median(v) for k, v in by_kind.items()}
+        for i in list(kinds):
+            m, km = own.get(i), kmed.get(kinds[i][0].split("|")[0])
+            if not m or not km or m < km * 0.35 or m > km * 3:
+                del kinds[i]
+    return sub, kinds, bz
+
+
+if __name__ == "__main__":
+    nm = sys.argv[1]
+    un = sys.argv[2] if len(sys.argv) > 2 else ""
+    print({"badatz": is_badatz(nm), "state": state(nm), "kind": kind(nm), "kilos": kilos(nm, un)})
