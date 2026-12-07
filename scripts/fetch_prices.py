@@ -14,6 +14,10 @@ try:  # the computer in Israel downloads only this file and local_fetch.py, and 
     import categorize, quality
 except ImportError:
     categorize = quality = None
+try:
+    import kinds
+except ImportError:
+    kinds = None
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "site", "data")
@@ -570,8 +574,12 @@ def write_city(n, city, rows, today, cats=None, report=None):
     products, prices, found = quality.fix_city(products, prices, cats or {})
     if report is not None:
         report[city] = {k: {"count": len(v), "examples": v[:30]} for k, v in found.items()}
+    extra = {}
+    if kinds:  # fresh/frozen, product kind for basket substitutes, badatz (scripts/kinds.py)
+        sub, kind, bz = kinds.annotate(products, prices)
+        extra = {"sub": sub, "kind": kind, "bz": bz}
     with open(os.path.join(DATA, "city", f"{n}.json"), "w", encoding="utf-8") as f:
-        json.dump({"city": city, "products": products, "stores": stores, "prices": prices},
+        json.dump({"city": city, "products": products, "stores": stores, "prices": prices, **extra},
                   f, ensure_ascii=False, separators=(",", ":"))
     return len(products)
 

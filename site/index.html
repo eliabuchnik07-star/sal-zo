@@ -147,7 +147,7 @@ h2 small,h1 small{font-family:var(--body);font-weight:500;color:var(--muted);fon
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
 .panel h2{margin-top:0}
 .blist{list-style:none;margin:0;padding:0}
-.bi{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.bi{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .bi:last-child{border-bottom:0}
 .bi .thumb{width:52px;aspect-ratio:1/1;flex:none;border-radius:10px}
 .bi .thumb img{padding:3px}.bi .thumb .ph{font-size:1.2rem}
@@ -159,6 +159,16 @@ h2 small,h1 small{font-family:var(--body);font-weight:500;color:var(--muted);fon
 .qty span{min-width:20px;text-align:center;font-variant-numeric:tabular-nums;font-weight:800;color:var(--brand)}
 .links{display:flex;justify-content:space-between;margin-top:12px}
 .linkbtn{border:0;background:none;color:var(--brand);font-weight:700;padding:0}
+.bzbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.bzbtn{border:1.5px solid var(--brand);background:var(--card);color:var(--brand);border-radius:999px;padding:6px 14px;font-weight:700;font:inherit;font-weight:700;cursor:pointer}
+.bzbtn.on{background:var(--brand);color:#fff}
+.bzbar small{color:var(--muted);font-size:.8rem;flex:1;min-width:200px}
+.bztag{display:inline-block;font-size:.7rem;font-weight:800;padding:1px 7px;border-radius:999px;background:var(--brand-soft);color:var(--brand);margin-inline-start:4px;vertical-align:middle}
+.subrow{display:flex;gap:8px;margin:0 0 12px}
+.subrow a{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 16px;font-weight:600;color:var(--ink);text-decoration:none}
+.subrow a.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.bi .kind{order:9;flex-basis:100%;margin-inline-start:64px;display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--brand);font-weight:600;margin-top:3px;cursor:pointer}
+.lines .subst{color:var(--brand);font-weight:700}
 .onlybox{background:var(--amber-soft);color:var(--amber);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:.9rem}
 .cartsum{display:flex;align-items:center;gap:12px;background:var(--best);border:1px solid var(--best-line);border-radius:var(--r);padding:14px 16px;margin-bottom:18px}
 .cartsum .t{flex:1;min-width:0}.cartsum .t small{display:block;color:var(--muted);font-size:.85rem}
@@ -319,6 +329,7 @@ body.docked footer{padding-bottom:96px}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="חיפוש מוצר או ברקוד: חלב, במבה, קפה…" autocomplete="off" enterkeyhint="search" disabled>
     </div>
+    <div class="bzbar"><button class="bzbtn" id="bzbtn" data-act="bz" aria-pressed="false">✡️ הצג לי מוצרי בד"ץ בלבד</button><small id="bznote" hidden></small></div>
   </div>
 </header>
 
@@ -364,6 +375,7 @@ body.docked footer{padding-bottom:96px}
           <b class="mb">? לא בטוח</b> לא נמכר כמה ימים ·
           <b class="no">✕ כנראה חסר</b> לא נמכר מעל שבועיים, כשבסניפים אחרים בעיר הוא נמכר ·
           <b class="no">— לא נמכר בסניף</b> לא מופיע ברשימת המחירים של הסניף.<br>
+          <b class="ok">🔄 חלופה</b> בבשר, עוף ודגים משווים לפי סוג (למשל חזה עוף טרי): בכל סניף נלקח המוצר הכי זול מאותו סוג, לפי מחיר לק"ג ולאותה כמות. טרי וקפוא לא מתחלפים זה בזה.<br>
           המלאי הוא הערכה לפי מועד המכירה האחרון שהרשתות מפרסמות.
         </p>
       </section>
@@ -401,6 +413,9 @@ function logo(chain,cls=""){const ini=esc((chain||"?").trim()[0]||"?");
 let PHOTO_API="",photoSent=ls.get("photoSent",[]);
 let INDEX=null,CITY=null,IMAGES={},showAllStores=false,showAllPharm=false,PAGE="home";
 let basket=ls.get("basket2",{});
+// "badatz only": products whose name says they are under a badatz hechsher (scripts/kinds.py); the price files have no kashrut field
+let bzOnly=ls.get("bzOnly",false);
+const bzOk=i=>!bzOnly||!CITY.bz||CITY.bz.has(i);
 let favs=ls.get("favs",[]);
 const SAMPLE=["חלב טרי 3%","במבה","קוטג","לחם אחיד","ביצים","קפה טורקי","שמן קנולה","פסטה"];
 const CATS=[
@@ -576,6 +591,14 @@ async function loadCity(){
   const byStore=d.prices.map((row,si)=>{const m=new Map(),ph=d.stores[si].pharm?1:0;for(const [i,p0,days,promo] of row){const p=unitPrice([p0,days,promo]);m.set(i,[p0,days,promo]);carry[i]++;if(days>=0&&days<=3)fresh[i]++;if(ph<minPh[i]||ph===minPh[i]&&p<minPrice[i]){minPrice[i]=p;minStore[i]=si;minPh[i]=ph}}return m});
   CITY={...d,carry,fresh,minPrice,minStore,byStore,code2i:new Map(d.products.map((p,i)=>[p[0],i])),search:d.products.map(p=>norm(p[1]+" "+p[2]+" "+p[0]))};
   CITY.cat=CITY.products.map((_,i)=>catOf(i));
+  // fresh/frozen (meat, poultry, fish), product kind for substitutes, badatz (scripts/kinds.py)
+  CITY.sub=d.sub||{};CITY.bz=d.bz?new Set(d.bz):null;CITY.kind=new Map();CITY.kinds=new Map();
+  for(const [i,v] of Object.entries(d.kind||{})){CITY.kind.set(+i,v);if(!CITY.kinds.has(v[0]))CITY.kinds.set(v[0],[]);CITY.kinds.get(v[0]).push(+i)}
+  // usual shelf price per kilo of each kind in this city: a substitute far below it (a promo for 100 g, a misread
+  // amount) is not trusted
+  CITY.kindMed=new Map();{const per=new Map();byStore.forEach(m=>{for(const [i,v] of m){const k=CITY.kind.get(i);if(!k)continue;
+    if(!per.has(k[0]))per.set(k[0],[]);per.get(k[0]).push(v[0]/k[1])}});
+    for(const [k,a] of per){a.sort((x,y)=>x-y);CITY.kindMed.set(k,a[a.length>>1])}}
   const chains=[...new Set(d.stores.map(s=>s.chain))];
   $("meta").textContent=`${d.stores.length} סניפים של ${chains.length} רשתות ב${d.city} · ${n.toLocaleString("he-IL")} מוצרים · עודכן ${INDEX.updated}`;
   $("herop").textContent=`כל מוצר, כל המחירים, בכל ${d.stores.length} הסניפים ב${d.city}.`;
@@ -588,15 +611,15 @@ async function loadCity(){
 let navs=0;
 function route(){
   const h=decodeURIComponent(location.hash.replace(/^#\/?/,"")).split("/");
-  const prev=PAGE+"|"+(route.arg||"");
-  PAGE={"":"home",cats:"cats",cart:"cart",fav:"fav",p:"p"}[h[0]]||"home";route.arg=h[1]||"";
-  if(prev!==PAGE+"|"+route.arg){catLimit=60;window.scrollTo(0,0)}
+  const prev=PAGE+"|"+(route.arg||"")+"|"+(route.sub||"");
+  PAGE={"":"home",cats:"cats",cart:"cart",fav:"fav",p:"p"}[h[0]]||"home";route.arg=h[1]||"";route.sub=h[2]||"";
+  if(prev!==PAGE+"|"+route.arg+"|"+route.sub){catLimit=60;window.scrollTo(0,0)}
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="pg-"+PAGE));
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.nav===PAGE));
   renderPage();
 }
 function renderPage(){
-  counts();dock();
+  counts();dock();bzBar();
   if(PAGE==="home")renderHome();
   else if(PAGE==="cats")renderCats(route.arg);
   else if(PAGE==="p")renderProduct(route.arg);
@@ -607,7 +630,7 @@ const waitBox=()=>'<div class="hint loading"><span class="spin"></span>טוען 
 
 function catTiles(){return `<div class="cats">${CATS.map(c=>`<a class="cat" href="#/cats/${c.id}"><span>${c.ic}</span>${c.name}</a>`).join("")}</div>`}
 function catRow(on){return `<div class="catrow"><a class="cat${on?"":" on"}" href="#/cats">הכל</a>${CATS.map(c=>`<a class="cat${on===c.id?" on":""}" href="#/cats/${c.id}"><span>${c.ic}</span>${c.name}</a>`).join("")}</div>`}
-function byPopular(filter){const ids=[];for(let i=0;i<CITY.products.length;i++)if(!filter||filter(i))ids.push(i);ids.sort((a,b)=>CITY.carry[b]-CITY.carry[a]);return ids}
+function byPopular(filter){const ids=[];for(let i=0;i<CITY.products.length;i++)if((!filter||filter(i))&&bzOk(i))ids.push(i);ids.sort((a,b)=>CITY.carry[b]-CITY.carry[a]);return ids}
 
 function renderHome(){
   document.querySelector(".hero").hidden=!!$("q").value.trim();$("helpbar").hidden=!PHOTO_API||!!$("q").value.trim();
@@ -624,14 +647,17 @@ function renderCats(id){
   const box=$("pg-cats"),c=CATS.find(x=>x.id===id);
   const head=`<h1>${c?c.ic+" "+esc(c.name):"כל המוצרים"} ${CITY?`<small>ב${esc(CITY.city)}</small>`:""}</h1>${catRow(c&&c.id)}`;
   if(!CITY){box.innerHTML=head+waitBox();return}
-  const ids=byPopular(c?i=>CITY.cat[i]===c.id:null);
-  box.innerHTML=head+`<p class="meta" style="margin:0 0 12px">${ids.length.toLocaleString("he-IL")} מוצרים, מהנמכר ביותר</p>`+(ids.length?grid(ids.slice(0,catLimit)):`<div class="hint">אין מוצרים בקטגוריה הזאת ב${esc(CITY.city)}.</div>`)+(ids.length>catLimit?`<button class="more" data-act="more">הצג עוד מוצרים</button>`:"");
+  // meat, poultry and fish: fresh / frozen tabs (owner's request 2026-12-07)
+  const sb=c&&c.id==="meat"?({t:"t",f:"f"})[route.sub]||"":"";
+  const ids=byPopular(c?i=>CITY.cat[i]===c.id&&(!sb||CITY.sub[i]===sb):null);
+  const subrow=c&&c.id==="meat"?`<div class="subrow"><a href="#/cats/meat" class="${sb?"":"on"}">הכל</a><a href="#/cats/meat/t" class="${sb==="t"?"on":""}">🥩 טרי</a><a href="#/cats/meat/f" class="${sb==="f"?"on":""}">🧊 קפוא</a></div>`:"";
+  box.innerHTML=head+subrow+`<p class="meta" style="margin:0 0 12px">${ids.length.toLocaleString("he-IL")} מוצרים, מהנמכר ביותר</p>`+(ids.length?grid(ids.slice(0,catLimit)):`<div class="hint">אין מוצרים בקטגוריה הזאת ב${esc(CITY.city)}.</div>`)+(ids.length>catLimit?`<button class="more" data-act="more">הצג עוד מוצרים</button>`:"");
 }
 function renderFavs(){
   const box=$("pg-fav");const head=`<h1>המועדפים שלי</h1>`;
   if(!favs.length){box.innerHTML=head+`<div class="hint">עוד אין מועדפים. לחצו על ♡ בכרטיס של מוצר כדי לשמור אותו כאן.</div>`;return}
   if(!CITY){box.innerHTML=head+waitBox();return}
-  const ids=favs.filter(c=>CITY.code2i.has(c)).map(c=>CITY.code2i.get(c));const miss=favs.length-ids.length;
+  const ids=favs.filter(c=>CITY.code2i.has(c)).map(c=>CITY.code2i.get(c)).filter(bzOk);const miss=favs.length-ids.length;
   box.innerHTML=head+(ids.length?grid(ids):"")+(miss?`<p class="meta" style="margin-top:14px">${miss} מהמועדפים לא נמכרים באף סניף ב${esc(CITY.city)}.</p>`:"");
 }
 
@@ -641,7 +667,7 @@ function grid(ids){return `<div class="grid">${ids.map(i=>{const p=CITY.products
   return `<article class="prod">
     <button class="heart${f?" on":""}" data-act="fav" data-c="${esc(p[0])}" aria-label="${f?"הסר ממועדפים":"הוסף למועדפים"}" aria-pressed="${f}">${f?"♥":"♡"}</button>
     ${canAddPhoto(p[0],p[1])?`<div class="pimg">${thumb(p[0],p[1])}</div>`:`<div class="pwrap"><a class="pimg" href="${plink(p[0])}" tabindex="-1">${thumb(p[0],p[1])}</a>${upBtn(p[0],p[1])}</div>`}
-    <a class="pname" href="${plink(p[0])}" title="${esc(p[1])}">${esc(p[1])}</a>
+    <a class="pname" href="${plink(p[0])}" title="${esc(p[1])}">${esc(p[1])}${CITY.bz&&CITY.bz.has(i)?'<span class="bztag">בד"ץ</span>':""}</a>
     <div class="pmeta">${esc([p[2],p[3]].filter(Boolean).join(" · "))||"&nbsp;"}</div>
     <div class="cheap">${logo(st.chain,"sm")}<span>${more>0?"הכי זול ב":"רק ב"}${esc(st.chain||"")}</span></div>
     <div class="pp">${fmt(CITY.minPrice[i])}</div>${promoAt(i)?`<div class="ppromo">🏷️ ${esc(promoAt(i))}</div>`:""}
@@ -687,7 +713,7 @@ const ST={in:["✓","במלאי","ok"],maybe:["?","לא בטוח","mb"],out:["�
 
 function find(t,limit){const w=norm(t).split(" ").filter(Boolean);if(!w.length)return[];
   let out=[];const q=w.join(" ");
-  for(let i=0;i<CITY.search.length;i++){const s=CITY.search[i];if(w.every(x=>s.includes(x)))out.push(i)}
+  for(let i=0;i<CITY.search.length;i++){const s=CITY.search[i];if(w.every(x=>s.includes(x))&&bzOk(i))out.push(i)}
   // products that ARE what was searched come first: "מלפפון" shows cucumbers before cucumber-scented soap.
   // The searched thing's category = the usual category of products whose name starts with the search words.
   const starts=i=>norm(CITY.products[i][1]).startsWith(q);let top=-1;
@@ -709,23 +735,49 @@ function loadSample(){basket={};for(const n of SAMPLE){const i=find(n,1)[0];if(i
 function save(){ls.set("basket2",basket);ls.set("touched",true);renderPage()}
 function toggleFav(code){favs=favs.includes(code)?favs.filter(c=>c!==code):[...favs,code];ls.set("favs",favs);renderPage()}
 function counts(){const n=Object.values(basket).reduce((a,b)=>a+b.q,0);$("ccount").textContent=n||"";$("fcount").textContent=favs.length||""}
+function bzBar(){const b=$("bzbtn");b.classList.toggle("on",bzOnly);b.setAttribute("aria-pressed",bzOnly);
+  b.textContent=bzOnly?'✡️ מוצגים רק מוצרי בד"ץ ✕':'✡️ הצג לי מוצרי בד"ץ בלבד';
+  const n=$("bznote");n.hidden=!bzOnly;
+  if(bzOnly)n.textContent=`${CITY&&CITY.bz?CITY.bz.size.toLocaleString("he-IL")+" מוצרים ב"+CITY.city+" שכתוב בשמם שהם בד\"ץ (מחפוד, עטרה, חב\"ד, הרב עדני, רובין, תפארת ישראל, חסלט ועוד)":"עדיין אין סימון בד\"ץ בנתונים, הוא יופיע בעדכון המחירים הבא"}. הרשתות לא מפרסמות כשרות, ולכן מוצר שהכשרות לא כתובה בשמו לא יופיע כאן. תמיד בדקו את החותמת על האריזה.`}
 
-function onlyStore(code){if(!CITY||!CITY.code2i.has(code))return null;const i=CITY.code2i.get(code);
+function onlyStore(code){if(!CITY||!CITY.code2i.has(code))return null;const i=CITY.code2i.get(code);if(CITY.kind.has(i)&&!basket[code].exact)return null;
   if(CITY.carry[i]!==1)return null;const si=CITY.byStore.findIndex(m=>m.has(i));return CITY.stores[si]||null}
 function renderBasket(){
   const ul=$("list");const codes=Object.keys(basket);
   const items=codes.reduce((a,c)=>a+basket[c].q,0);$("bcount").textContent=items?`${items} פריטים`:"";
   if(!codes.length){ul.innerHTML='<li class="hint" style="border:0;padding:6px 0">הסל ריק. <a href="#/">חפשו מוצרים</a> והוסיפו אותם לסל.</li>';return}
   ul.innerHTML=codes.map(code=>{const b=basket[code],inCity=CITY&&CITY.code2i.has(code),o=onlyStore(code);
-    return `<li class="bi">${thumb(code,b.name)}<a class="nm" href="${plink(code)}">${esc(b.name)}<small>${esc(b.unit||"")}${CITY&&!inCity?" · לא נמכר באף סניף בעיר":""}</small>${o?`<small class="only">נמכר רק ב${esc(o.chain)} · ${esc(sname(o))}</small>`:""}</a>
+    return `<li class="bi">${thumb(code,b.name)}<a class="nm" href="${plink(code)}">${esc(b.name)}<small>${esc(b.unit||"")}${CITY&&!inCity?" · לא נמכר באף סניף בעיר":""}</small>${o?`<small class="only">נמכר רק ב${esc(o.chain)} · ${esc(sname(o))}</small>`:""}</a>${kindOf(code)?`<label class="kind"><input type="checkbox" data-act="exact" data-c="${esc(code)}"${b.exact?"":" checked"}>השוואה לכל ${esc(kindLabel(kindOf(code)[0]))}, הכי זול בכל סניף</label>`:""}
       <div class="qty"><button data-act="bplus" data-c="${esc(code)}" aria-label="הוסף">+</button><span>${b.q}</span><button data-act="bminus" data-c="${esc(code)}" aria-label="${b.q>1?"הפחת":"הסר מהסל"}">${b.q>1?"−":"🗑"}</button></div></li>`}).join("");
 }
+
+/* ---------- same-kind substitutes (owner's request 2026-12-07) ----------
+   Meat, poultry and fish with a known kind and amount (CITY.kind: [kind|state, kilos]) are compared by kind:
+   in each store the line costs its cheapest product of the same kind and state (fresh never replaces frozen),
+   per kilo, for the same amount as the product in the basket. Products marked badatz are only replaced by
+   badatz ones, and with "badatz only" on every substitute must be badatz. basket[code].exact turns it off. */
+function kindOf(code){if(!CITY)return null;const i=CITY.code2i.get(code);return i==null?null:CITY.kind.get(i)||null}
+function kindLabel(k){const [n,st]=k.split("|");return n+(st==="t"?" טרי":st==="f"?" קפוא":"")}
+function bestAlt(m,i,code){
+  const k=CITY.kind.get(i);if(!k||basket[code].exact)return null;
+  const needBz=bzOnly||(CITY.bz&&CITY.bz.has(i));
+  let best=null;
+  for(const j of CITY.kinds.get(k[0])){const v=m.get(j);if(!v)continue;
+    if(needBz&&!(CITY.bz&&CITY.bz.has(j)))continue;
+    const st=status(m,j);if(st==="out")continue;
+    const kg=CITY.kind.get(j)[1],med=CITY.kindMed.get(k[0])||0;let perKg=unitPrice(v)/kg;
+    if(j!==i&&perKg<med*0.4){perKg=v[0]/kg;if(perKg<med*0.4)continue}  // promo that can't be per kilo: shelf price
+    const cost=j===i?lineCost(v,basket[code].q):perKg*k[1]*basket[code].q;
+    if(!best||cost<best.cost-0.005||(Math.abs(cost-best.cost)<=0.005&&j===i))best={j,v,st,cost,perKg}}
+  if(!best)return null;best.same=best.j===i;return best}
 
 // pharmacies (s.pharm) are ranked in their own group: next to supermarkets they would look cheapest yet lack most items
 function rank(pharm=false){
   const codes=CITY?Object.keys(basket).filter(c=>CITY.code2i.has(c)):[];if(!codes.length)return null;
   const rows=CITY.stores.map((s,si)=>{if(!s.pharm!==!pharm)return null;const m=CITY.byStore[si];let total=0;const cnt={in:0,maybe:0,out:0,none:0};
-    const lines=codes.map(code=>{const i=CITY.code2i.get(code),v=m.get(i),st=status(m,i),q=basket[code].q;cnt[st]++;if(v)total+=lineCost(v,q);return{code,v,st,q}});
+    const lines=codes.map(code=>{const i=CITY.code2i.get(code),q=basket[code].q,alt=bestAlt(m,i,code);
+      if(alt){cnt[alt.st]++;total+=alt.cost;return{code,v:alt.v,st:alt.st,q,cost:alt.cost,alt}}
+      const v=m.get(i),st=status(m,i);cnt[st]++;if(v)total+=lineCost(v,q);return{code,v,st,q,cost:v?lineCost(v,q):0}});
     if(s.online)total+=s.online;return{s,total,cnt,lines}}).filter(r=>r&&r.cnt.none<codes.length);
   if(!rows.length)return null;
   rows.sort((a,b)=>a.cnt.none-b.cnt.none||a.total-b.total);return{codes,rows}}
@@ -741,6 +793,8 @@ function storeCards(R,all,act,pharm){
   let html=shown.map((r,k)=>{const tags=[];
     const head=(k===0?r.cnt.none>0:r.cnt.none!==shown[k-1].cnt.none)?`<h4 class="grp">${k===0?"אף סניף לא מוכר את כל הסל · ":""}${grp(r.cnt.none)}<small>${k===0?"המחיר לא כולל את המוצרים החסרים":"מדורגים אחרי הסניפים שמוכרים יותר מהסל, כי המחיר שלהם לא כולל את המוצרים החסרים"}</small></h4>`:"";
     if(r.cnt.none){const miss=r.lines.filter(l=>l.st==="none");tags.push(`<span class="tag r">${miss.length===1?`לא נמכר בסניף: ${esc(basket[miss[0].code].name)}`:`${r.cnt.none} לא נמכרים בסניף`}</span>`)}
+    const subs=r.lines.filter(l=>l.alt&&!l.alt.same).length;
+    if(subs)tags.push(`<span class="tag">🔄 ${subs===1?"חלופה אחת":subs+" חלופות"} מאותו סוג</span>`);
     if(r.cnt.out)tags.push(`<span class="tag r">${r.cnt.out} כנראה חסרים</span>`);
     if(r.cnt.maybe)tags.push(`<span class="tag a">${r.cnt.maybe} לא בטוח במלאי</span>`);
     if(!r.cnt.none&&!r.cnt.out&&!r.cnt.maybe)tags.push('<span class="tag">הכל במלאי</span>');
@@ -753,7 +807,8 @@ function storeCards(R,all,act,pharm){
       <div class="tot"><b>${fmt(r.total)}</b><small>${r.s.online?"כולל משלוח · ":""}${note}</small></div></div>
       <div class="tags">${tags.join("")}</div>
       <details><summary>פירוט לפי מוצר</summary><table class="lines">${r.s.online?`<tr><td>🚚</td><td>דמי משלוח<small>מחיר משוער, משתנה לפי חלון הזמן ואזור המשלוח</small></td><td class="n">${fmt(r.s.online)}</td></tr>`:""}${r.lines.map(l=>{const b=basket[l.code],s=ST[l.st];
-        return `<tr><td class="${s[2]}">${s[0]}</td><td>${esc(b.name)}${l.q>1?" ×"+l.q:""}<small>${l.v&&l.v[2]?`<span class="ppromo">🏷️ ${esc(promoTxt(l.v))}</span> · `:""}${s[1]}${l.v&&l.v[1]>=0?" · נמכר לאחרונה "+(l.v[1]===0?"היום":l.v[1]===1?"אתמול":"לפני "+l.v[1]+" ימים"):""}</small></td><td class="n">${l.v?fmt(lineCost(l.v,l.q)):""}</td></tr>`}).join("")}</table></details></div>`}).join("");
+        const alt=l.alt&&!l.alt.same?CITY.products[l.alt.j]:null;
+        return `<tr><td class="${s[2]}">${s[0]}</td><td>${esc(b.name)}${l.q>1?" ×"+l.q:""}${alt?`<small class="subst">🔄 חלופה: ${esc(alt[1])}${alt[2]?" · "+esc(alt[2]):""}</small><small>${fmt(l.alt.perKg)} לק"ג · לפי אותה כמות</small>`:""}<small>${l.v&&l.v[2]?`<span class="ppromo">🏷️ ${esc(promoTxt(l.v))}</span> · `:""}${s[1]}${l.v&&l.v[1]>=0?" · נמכר לאחרונה "+(l.v[1]===0?"היום":l.v[1]===1?"אתמול":"לפני "+l.v[1]+" ימים"):""}</small></td><td class="n">${l.v?fmt(l.cost):""}</td></tr>`}).join("")}</table></details></div>`}).join("");
   if(rows.length>shown.length||all&&rows.length>(pharm?5:8))html+=`<button class="more" data-act="${act}">${all?"הצג פחות":`הצג את כל ${rows.length} הסניפים`}</button>`;
   return html}
 
@@ -790,6 +845,8 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
   else if(a==="showallpharm"){showAllPharm=!showAllPharm;renderStores()}
   else if(a==="sample"){if(CITY){loadSample();save()}}
   else if(a==="clear"){basket={};save()}
+  else if(a==="exact"){const b=basket[el.dataset.c];if(b){b.exact=!el.checked;save()}}
+  else if(a==="bz"){bzOnly=!bzOnly;ls.set("bzOnly",bzOnly);catLimit=60;renderPage()}
   else if(a==="bplus"){basket[el.dataset.c].q++;save()}
   else if(a==="bminus"){const b=basket[el.dataset.c];if(--b.q<=0)delete basket[el.dataset.c];save()}
   else if(a==="tobest")$("rtitle").scrollIntoView({behavior:"smooth",block:"start"});
