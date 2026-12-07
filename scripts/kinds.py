@@ -111,6 +111,66 @@ NOT_RAW = re.compile(
     r"בפירורי|פירורי|שווארמה|פסטרמת|קרפצו|ביצי|טבעות|אצבעות|דגיגונים|סושי|גפילטע|מגורר|מעדן|סלמי) ")
 
 
+# fruit and vegetables sold by the kilo: the same vegetable under another name or code in another chain.
+# Only loose / per-kilo produce (amount exactly 1 kg) and only names that START with the produce word;
+# varieties that cost differently (cherry tomatoes, baladi lemons, organic...) stay out.
+_PRODUCE = [
+    ("עגבניות", r"עגבניה|עגבניות|עגבנייה"),
+    ("מלפפונים", r"מלפפון|מלפפונים"),
+    ("בצל סגול", r"בצל (סגול|אדום)"),
+    ("בצל יבש", r"בצל|בצל יבש|בצל לבן|בצל צהוב"),
+    ("תפוחי אדמה אדומים", r"(תפוא|תפוחי אדמה|תפוח אדמה) אדום"),
+    ("תפוחי אדמה", r"תפוא|תפוחי אדמה|תפוח אדמה"),
+    ("גזר", r"גזר"),
+    ("בננות", r"בננה|בננות"),
+    ("אבוקדו", r"אבוקדו"),
+    ("לימון", r"לימון|לימונים"),
+    ("פלפל אדום", r"פלפל אדום|גמבה אדומה|גמבה"),
+    ("פלפל צהוב", r"פלפל צהוב"),
+    ("פלפל כתום", r"פלפל כתום"),
+    ("קישואים", r"קישוא|קישואים"),
+    ("חצילים", r"חציל|חצילים"),
+    ("בטטה", r"בטטה|בטטות"),
+    ("כרוב אדום", r"כרוב אדום|כרוב סגול"),
+    ("כרוב לבן", r"כרוב לבן|כרוב"),
+    ("כרובית", r"כרובית"),
+    ("ברוקולי", r"ברוקולי"),
+    ("תפוזים", r"תפוז|תפוזים"),
+    ("קלמנטינות", r"קלמנטינה|קלמנטינות|מנדרינה"),
+    ("אגסים", r"אגס|אגסים"),
+    ("מנגו", r"מנגו"),
+    ("סלק", r"סלק|סלק אדום"),
+    ("צנון", r"צנון"),
+    ("דלורית", r"דלורית"),
+    ("אבטיח", r"אבטיח"),
+    ("מלון", r"מלון"),
+    ("קולורבי", r"קולורבי"),
+    ("שומר", r"שומר"),
+    ("אשכולית", r"אשכולית|אשכוליות"),
+]
+PRODUCE = [(k, re.compile(r"^ (" + p + r")( |$)")) for k, p in _PRODUCE]
+NOT_LOOSE = re.compile(
+    r" (שרי|תמר|מיני|בייבי|בלאדי|אורגני|אורגנית|אורגניים|ביו|רומא|לבבות|קלוף|קלופים|קלופה|חתוך|חתוכה|חתוכים|קצוץ|קצוצה|"
+    r"מגורר|פרוס|פרוסות|קוביות|מבושל|מבושלים|ואקום|בוואקום|מוחמץ|חמוץ|חמוצים|כבוש|מיובש|מיובשים|קפוא|מוקפא|רסק|מיץ|"
+    r"ממרח|סלט|צלוי|קלוי|לבישול|גמדי|ננסי|ירוק|שאמוטי|ספרדי|מעורב|מיקס|צבעוני|צבעוניים|תאילנדי|שיפקה|צילי|חריף|"
+    r"קנדי|אדמונד|מארז|מגש|סלסלה|סלסלת|"
+    r"ירוקה|ירוקות|חמוציות|פנינה|שאלוט|שלוט|ליים|סיני|לאפיה|לאפייה|קטן|קטנים|קטנה|גורמה|פרימיום|למילוי|בולגרי|שטוח) |"
+    r" \d+ (יח|יחידות|יחי) ")
+_LEAD = re.compile(r"^ (טרי|טריה|טריים|מובחר|מובחרת|איכות|סוג א|סוג) ")
+
+
+def produce_kind(name):
+    n = _norm(name)
+    n = re.sub(r" \d[\d.]* (קג|קילו|גרם|גר|ג) ", " ", n)
+    n = _LEAD.sub(" ", n)
+    if NOT_LOOSE.search(n):
+        return ""
+    for k, rx in PRODUCE:
+        if rx.search(n):
+            return k
+    return ""
+
+
 def kind(name):
     n = _norm(name)
     if NOT_RAW.search(n):
@@ -163,6 +223,11 @@ def annotate(products, prices=None):
         cat = p[4] if len(p) > 4 else None
         if is_badatz(name, manu):
             bz.append(i)
+        if cat == "fruit":
+            k = produce_kind(name)
+            if k and kilos(name, unit) == 1.0 and not _G.search(_norm(name)):
+                kinds[i] = [k, 1.0]
+            continue
         if cat != "meat":
             continue
         st = state(name, manu)
@@ -171,7 +236,7 @@ def annotate(products, prices=None):
         k = kind(name)
         kg = kilos(name, unit) if k else 0
         if k and kg:
-            kinds[i] = [k + ("|" + st if st else ""), kg]
+            kinds[i] = [k + "|" + (st or "?"), kg]  # "?": the name doesn't say fresh or frozen
     # a price per kilo far from the usual for its kind means the amount was misread (or it is another
     # product): such products are left out of substitutes, they are still compared by barcode
     if prices:
