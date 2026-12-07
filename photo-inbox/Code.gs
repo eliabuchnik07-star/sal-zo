@@ -61,6 +61,7 @@ function doPost(e) {
   let body;
   try { body = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'bad request' }); }
   if (body.action === 'upload') return json_(upload_(body));
+  if (body.action === 'decide') return json_(decideJson_(body));
   return json_({ ok: false, error: 'unknown action' });
 }
 
@@ -68,6 +69,7 @@ function doGet(e) {
   const a = (e.parameter && e.parameter.a) || '';
   if (a === 'review') return reviewPage_(e.parameter.id, e.parameter.t, e.parameter.d);
   if (a === 'approved') return json_(approvedList_());
+  if (a === 'info') return json_(info_(e.parameter.id, e.parameter.t));
   return json_({ ok: true, service: 'salsa photo inbox' });
 }
 
@@ -156,7 +158,7 @@ function countAi_() {
 
 function mailOwner_(r, orig, proc, note) {
   const url = webUrl_(), t = token_(r.id);
-  const link = d => url + '?a=review&id=' + encodeURIComponent(r.id) + '&t=' + t + (d ? '&d=' + d : '');
+  const link = d => SITE + 'review.html?id=' + encodeURIComponent(r.id) + '&t=' + t + (d ? '&d=' + d : '');
   const product = esc_(r.name || 'מוצר') + ' · ברקוד ' + esc_(r.barcode);
   const imgs = { orig: orig.setName('orig.jpg') };
   if (proc) imgs.proc = proc.setName('clean.jpg');
@@ -172,7 +174,7 @@ function mailOwner_(r, orig, proc, note) {
     ${proc ? '' : '<p style="color:#5f6f63">אחרי האישור הרקע יוחלף בלבן אוטומטית (בלי הסרת מדבקות).</p>'}
     <p>השולח/ת אישרו שהתמונה שלהם ושמותר לאתר להציג אותה.</p>
     <p>${btn(link('approve'), '✅ לאשר', '#176b38')} ${btn(link('reject'), '❌ לדחות', '#c0362c')}</p>
-    <p style="color:#5f6f63;font-size:13px">הכפתורים פותחים דף בדיקה, ושם לוחצים שוב לאישור סופי.</p></div>`;
+    <p style="color:#5f6f63;font-size:13px">הכפתורים פותחים דף בדיקה באתר, ושם לוחצים שוב לאישור סופי.</p></div>`;
   MailApp.sendEmail({
     to: P.getProperty('OWNER_EMAIL') || Session.getEffectiveUser().getEmail(),
     subject: 'סלסה: תמונה חדשה לאישור · ' + (r.name || r.barcode),
@@ -216,6 +218,36 @@ function decide_(p) {
     set_(r, { status: 'rejected', decided: new Date() });
     [r.origId, r.procId].filter(Boolean).forEach(f => { try { DriveApp.getFileById(f).setTrashed(true); } catch (e) { } });
     return page_('<h1>❌ נדחה</h1><p class="big">התמונה לא תעלה לאתר ונמחקה.</p>');
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------- review page on the site (site/review.html) ----------
+   Opening a script.google.com page from the Gmail app on a phone signed in to several Google accounts often ends
+   on Google Drive's "unable to open the file" page. The email links therefore open salsafrayer.com/review.html,
+   which reads the photo and sends the decision here with plain requests (no Google sign-in involved). */
+function info_(id, t) {
+  const r = rows_().find(x => x.id === id);
+  if (!r || !t || t !== token_(id)) return { ok: false, error: 'link' };
+  const b64 = fid => fid ? Utilities.base64Encode(DriveApp.getFileById(fid).getBlob().getBytes()) : '';
+  const open = r.status === 'review';
+  return { ok: true, id: r.id, barcode: r.barcode, name: r.name, status: r.status, note: r.note || '',
+    orig: open ? b64(r.origId) : '', proc: open ? b64(r.procId) : '' };
+}
+
+function decideJson_(b) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const r = rows_().find(x => x.id === b.id);
+    if (!r || !b.t || b.t !== token_(b.id)) return { ok: false, error: 'link' };
+    if (r.status !== 'review') return { ok: true, status: r.status, already: true };
+    if (b.d === 'approve') { set_(r, { status: 'approved', decided: new Date() }); return { ok: true, status: 'approved' }; }
+    if (b.d === 'reject') {
+      set_(r, { status: 'rejected', decided: new Date() });
+      [r.origId, r.procId].filter(Boolean).forEach(f => { try { DriveApp.getFileById(f).setTrashed(true); } catch (e) { } });
+      return { ok: true, status: 'rejected' };
+    }
+    return { ok: false, error: 'decision' };
   } finally { lock.releaseLock(); }
 }
 

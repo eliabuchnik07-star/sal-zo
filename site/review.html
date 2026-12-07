@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>אישור תמונה · סלסה פראייר</title>
+<meta name="theme-color" content="#176b38">
+<link rel="icon" href="favicon.png" type="image/png">
+<style>
+/* Review page for the site owner: opened from the approval email. It reads the photo from the photo inbox
+   (photo-inbox/Code.gs) and sends approve/reject there with plain requests, so it works in the Gmail app
+   on a phone signed in to several Google accounts (script.google.com pages often fail there). */
+:root{--brand:#176b38;--brand-dk:#104b2b;--brand-soft:#eaf6df;--bg:#f7f9f6;--card:#fff;--ink:#17231b;--muted:#5f6f63;--line:#e6ebe6;--red:#c0362c;--amber:#a85b00;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--brand:#3fb873;--brand-dk:#8fdcae;--brand-soft:#173527;--bg:#0f1512;--card:#18201c;--ink:#e8efeb;--muted:#9aaaa2;--line:#27322c;--red:#ff8a80;--amber:#f2b35a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Heebo,Arial,system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) 40px}
+.top{display:flex;align-items:center;gap:8px;color:var(--brand);font-weight:800;font-size:1.2rem;text-decoration:none;margin-bottom:16px}
+.top img{width:40px;height:40px;border-radius:10px;background:var(--brand-soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+h1{color:var(--brand-dk);font-size:1.5rem;margin:0 0 4px}
+.m{color:var(--muted);margin:0 0 14px}
+.imgs{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+figure{margin:0;flex:1 1 140px;max-width:420px;min-width:0}
+figcaption{font-weight:700;margin-bottom:6px}
+figure img{width:100%;max-height:46vh;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff}
+.big{font-size:1.2rem;font-weight:700;margin:12px 0}
+.warn{color:var(--amber)}
+.btns{display:flex;gap:12px;position:sticky;bottom:0;background:var(--card);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+.btns button{flex:1}
+button{font:inherit;font-size:1.1rem;font-weight:700;border:0;border-radius:12px;padding:14px 26px;color:#fff;cursor:pointer}
+button[disabled]{opacity:.5;cursor:default}
+.ok{background:#176b38}.no{background:#c0362c}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px;margin-inline-end:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="top" href="./"><img src="brand/mark.png" alt="">סלסה פראייר</a>
+  <div class="card" id="box"><p><span class="spin"></span>טוען את התמונה…</p></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const q=new URLSearchParams(location.search),ID=q.get("id")||"",T=q.get("t")||"",D=q.get("d")||"";
+let API="",INFO=null;
+const DONE={approved:"✅ התמונה אושרה. היא תופיע באתר בעדכון הקרוב (בדרך כלל תוך שעה).",published:"✅ התמונה כבר באתר.",
+  rejected:"❌ התמונה נדחתה ונמחקה. היא לא תעלה לאתר.",new:"⏳ התמונה עוד בעיבוד. נסו שוב בעוד כמה דקות."};
+function show(html){$("box").innerHTML=html}
+function head(){return INFO?`<h1>${esc(INFO.name||"מוצר")}</h1><p class="m">ברקוד ${esc(INFO.barcode)} · <a href="./#/p/${encodeURIComponent(INFO.barcode)}" target="_blank">לדף המוצר באתר</a></p>`:""}
+async function call(body,get){
+  // credentials:"omit" keeps Google's sign-in cookies out of it; text/plain avoids a CORS preflight
+  const r=get?await fetch(API+"?"+new URLSearchParams(body),{credentials:"omit"})
+    :await fetch(API,{method:"POST",credentials:"omit",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
+  return r.json()}
+async function load(){
+  if(!ID||!T){show("<p>הקישור לא שלם. פתחו אותו שוב מהמייל.</p>");return}
+  try{API=((await (await fetch("data/photo-upload.json",{cache:"no-cache"})).json()).url||"").trim()}catch(e){}
+  if(!API){show("<p>תיבת התמונות לא מחוברת לאתר.</p>");return}
+  let j=null;try{j=await call({a:"info",id:ID,t:T},true)}catch(e){}
+  if(!j){show(`<p>לא הצלחנו להגיע לתיבת התמונות. בדקו את החיבור ונסו שוב.</p><button class="ok" onclick="location.reload()">לנסות שוב</button>`);return}
+  if(!j.ok){show("<p>הקישור לא תקין או שפג תוקפו.</p>");return}
+  INFO=j;
+  if(j.status!=="review"){show(head()+`<p class="big">${DONE[j.status]||esc(j.status)}</p>`);return}
+  const fig=(b,t)=>b?`<figure><figcaption>${t}</figcaption><img alt="" src="data:image/jpeg;base64,${b}"></figure>`:"";
+  const ask=D==="reject"?"לדחות את התמונה?":D==="approve"?"לאשר ולהעלות לאתר?":"מה עושים עם התמונה?";
+  show(head()+`<div class="imgs">${fig(j.orig,"התמונה שהתקבלה")}${fig(j.proc,"אחרי הניקוי (כך תופיע באתר)")}</div>`+
+    (j.note?`<p class="warn">${esc(j.note)}</p>`:"")+(j.proc?"":`<p class="m">אחרי האישור הרקע יוחלף בלבן אוטומטית.</p>`)+
+    `<p class="big">${ask}</p><div class="btns"><button class="ok" data-d="approve">✅ לאשר</button><button class="no" data-d="reject">❌ לדחות</button></div><p class="m" id="msg" role="status"></p>`);
+}
+document.addEventListener("click",async e=>{const b=e.target.closest("button[data-d]");if(!b)return;
+  document.querySelectorAll("button[data-d]").forEach(x=>x.disabled=true);$("msg").innerHTML='<span class="spin"></span>שומר…';
+  let j=null;try{j=await call({action:"decide",id:ID,t:T,d:b.dataset.d})}catch(err){}
+  if(j&&j.ok){show(head()+`<p class="big">${DONE[j.status]||"נשמר."}</p>`);return}
+  $("msg").textContent=j&&j.error==="link"?"הקישור לא תקין.":"השמירה לא הצליחה. נסו שוב.";
+  document.querySelectorAll("button[data-d]").forEach(x=>x.disabled=false)});
+load();
+</script>
+</body>
+</html>
