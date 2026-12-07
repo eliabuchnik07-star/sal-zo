@@ -164,6 +164,13 @@ h2 small,h1 small{font-family:var(--body);font-weight:500;color:var(--muted);fon
 .bzbtn.on{background:var(--brand);color:#fff}
 .bzbar small{color:var(--muted);font-size:.8rem;flex:1;min-width:200px}
 .bztag{display:inline-block;font-size:.7rem;font-weight:800;padding:1px 7px;border-radius:999px;background:var(--brand-soft);color:var(--brand);margin-inline-start:4px;vertical-align:middle}
+.kcards{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.kcard{display:flex;flex-direction:column;gap:2px;background:var(--brand-soft);border:1px solid var(--brand);border-radius:14px;padding:10px 14px;text-decoration:none;color:var(--ink);min-width:150px}
+.kcard b{color:var(--brand)}.kcard small{color:var(--muted);font-size:.8rem}
+.kbanner{display:block;background:var(--brand-soft);border-radius:12px;padding:10px 12px;margin:0 0 12px;color:var(--brand);font-weight:700;text-decoration:none}
+.row .nm small.kp{color:var(--ink)}
+.kline{display:block;font-size:.78rem;font-weight:700;color:var(--brand);margin:4px 0 2px;text-decoration:none}
+.row.me{outline:2px solid var(--brand)}
 .subrow{display:flex;gap:8px;margin:0 0 12px}
 .subrow a{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 16px;font-weight:600;color:var(--ink);text-decoration:none}
 .subrow a.on{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -383,6 +390,7 @@ body.docked footer{padding-bottom:96px}
   </section>
 
   <section class="page" id="pg-fav"></section>
+  <section class="page" id="pg-k"></section>
 </main>
 
 <footer>
@@ -612,7 +620,7 @@ let navs=0;
 function route(){
   const h=decodeURIComponent(location.hash.replace(/^#\/?/,"")).split("/");
   const prev=PAGE+"|"+(route.arg||"")+"|"+(route.sub||"");
-  PAGE={"":"home",cats:"cats",cart:"cart",fav:"fav",p:"p"}[h[0]]||"home";route.arg=h[1]||"";route.sub=h[2]||"";
+  PAGE={"":"home",cats:"cats",cart:"cart",fav:"fav",p:"p",k:"k"}[h[0]]||"home";route.arg=h[1]||"";route.sub=h[2]||"";
   if(prev!==PAGE+"|"+route.arg+"|"+route.sub){catLimit=60;window.scrollTo(0,0)}
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="pg-"+PAGE));
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.nav===PAGE));
@@ -625,6 +633,7 @@ function renderPage(){
   else if(PAGE==="p")renderProduct(route.arg);
   else if(PAGE==="cart"){renderBasket();renderStores()}
   else if(PAGE==="fav")renderFavs();
+  else if(PAGE==="k")renderKind(route.arg);
 }
 const waitBox=()=>'<div class="hint loading"><span class="spin"></span>טוען מחירים מכל הסניפים בעיר…</div>';
 
@@ -637,7 +646,7 @@ function renderHome(){
   const box=$("home");if(!CITY){box.innerHTML=`<h2>קטגוריות מוצרים</h2>${catTiles()}<div style="margin-top:20px">${waitBox()}</div>`;return}
   const t=$("q").value.trim();
   if(t){const hits=find(t,60);
-    box.innerHTML=`<h2>תוצאות עבור "${esc(t)}" <small>${hits.length>=60?"60+":hits.length} מוצרים ב${esc(CITY.city)}</small></h2>`+(hits.length?grid(hits):`<div class="hint">לא מצאנו מוצר כזה בסניפים של ${esc(CITY.city)}. נסו מילה אחרת או ברקוד.</div>`);
+    box.innerHTML=`<h2>תוצאות עבור "${esc(t)}" <small>${hits.length>=60?"60+":hits.length} מוצרים ב${esc(CITY.city)}</small></h2>`+kindCards(t,hits)+(hits.length?grid(hits):`<div class="hint">לא מצאנו מוצר כזה בסניפים של ${esc(CITY.city)}. נסו מילה אחרת או ברקוד.</div>`);
     return}
   box.innerHTML=`<div class="chips">${POPULAR.map(p=>`<button class="chip" data-act="chip" data-q="${esc(p)}">${esc(p)}</button>`).join("")}</div>
     <h2>קטגוריות מוצרים</h2>${catTiles()}
@@ -671,7 +680,7 @@ function grid(ids){return `<div class="grid">${ids.map(i=>{const p=CITY.products
     <div class="pmeta">${esc([p[2],p[3]].filter(Boolean).join(" · "))||"&nbsp;"}</div>
     <div class="cheap">${logo(st.chain,"sm")}<span>${more>0?"הכי זול ב":"רק ב"}${esc(st.chain||"")}</span></div>
     <div class="pp">${fmt(CITY.minPrice[i])}</div>${promoAt(i)?`<div class="ppromo">🏷️ ${esc(promoAt(i))}</div>`:""}
-    <div class="ppn">${more>0?`נמכר בעוד ${more} סניפים`:`רק בסניף ${esc(st.name?sname(st):"")}`}</div>
+    <div class="ppn">${more>0?`נמכר בעוד ${more} סניפים`:`רק בסניף ${esc(st.name?sname(st):"")}`}</div>${kindLine(i)}
     <div class="pbtns">${q?stepper(i,q):`<button class="btn" data-act="add" data-i="${i}">הוסף לסל</button>`}<a class="btn soft" href="${plink(p[0])}">השוואת מחירים</a></div>
   </article>`}).join("")}</div>`}
 
@@ -694,7 +703,50 @@ function renderProduct(code){
       <h2 style="margin-top:0">השוואת מחירים ב${esc(CITY.city)}</h2>
       <div class="sum">${one?`קיים רק בסניף ${esc(one.chain)} · ${esc(sname(one))}`:`נמכר ב־${rows.length} סניפים · הפרש של עד ${fmt(max-min)} בין הזול ליקר`}</div>
       ${rows.map(([pr,si,stt,pt])=>{const s=CITY.stores[si];return `<div class="row${pr===min?" best":""}">${logo(s.chain)}<div class="nm"><b>${esc(s.chain)}${pr===min?" 🏆":""}</b><small>${s.pharm?"💊 רשת פארם · ":""}${pt?`<span class="ppromo">🏷️ ${esc(pt)}</span> · `:""}${esc(sname(s))}${s.online?" · + משלוח":""}${stt==="out"?" · כנראה חסר במלאי":stt==="maybe"?" · לא בטוח במלאי":""}</small></div><div class="pr">${fmt(pr)}<small>${pr===min?"הזול ביותר":"+"+fmt(pr-min)}</small></div></div>`}).join("")}
+      ${kindBox(i)}
     </div></div>`;
+}
+
+/* ---------- one product type in all chains (owner's request 2026-12-07) ----------
+   "Fresh chicken breast" at Victory and at Osher Ad have other names, brands and barcodes, but they are the
+   same thing: the type page merges them and shows each chain's cheapest one, per kilo. */
+const KO=new Map();
+function kindOffers(key){const ck=key+"|"+bzOnly+"|"+CITY.city;if(KO.has(ck))return KO.get(ck);const r=kindOffers0(key);KO.set(ck,r);return r}
+function kindOffers0(key){
+  const ids=(CITY.kinds.get(key)||[]).filter(bzOk),med=CITY.kindMed.get(key)||0,best=new Map();
+  CITY.byStore.forEach((m,si)=>{const s=CITY.stores[si];if(s.pharm)return;
+    for(const j of ids){const v=m.get(j);if(!v||status(m,j)==="out")continue;const kg=CITY.kind.get(j)[1];
+      let perKg=unitPrice(v)/kg;if(perKg<med*0.4){perKg=v[0]/kg;if(perKg<med*0.4)continue}
+      if(med&&perKg>med*2.5)continue
+      const key2=s.chain+(s.online?" אונליין":"");const b=best.get(key2);
+      if(!b||perKg<b.perKg)best.set(key2,{perKg,j,si,v,kg})}});
+  return [...best.values()].sort((a,b)=>a.perKg-b.perKg)}
+function kindCards(t,hits){
+  const w=norm(t).split(" ").filter(Boolean),seen=new Map();
+  for(const k of CITY.kinds.keys()){const l=norm(kindLabel(k));if(w.every(x=>l.includes(x)))seen.set(k,99)}
+  for(const i of hits){const k=CITY.kind.get(i);if(k)seen.set(k[0],(seen.get(k[0])||0)+1)}
+  const ks=[...seen].filter(([k,n])=>n>=2).map(([k])=>k).map(k=>[k,kindOffers(k)]).filter(([k,o])=>o.length>1)
+    .sort((a,b)=>b[1].length-a[1].length).slice(0,6);
+  if(!ks.length)return "";
+  return `<p class="meta" style="margin:0 0 8px">🔄 השוואה לפי סוג מוצר, בלי קשר לחברה ולשם:</p><div class="kcards">${ks.map(([k,o])=>`<a class="kcard" href="#/k/${encodeURIComponent(k)}"><b>${esc(kindLabel(k))}</b><small>ב־${o.length} רשתות · מ־${fmt(o[0].perKg)} לק"ג</small></a>`).join("")}</div>`}
+// product page: the same kind of product at every chain, whatever its name, brand or barcode there
+function kindBox(i){const k=CITY.kind.get(i);if(!k)return "";const o=kindOffers(k[0]);if(o.length<2)return "";
+  return `<h2 id="kindbox">🔄 ${esc(kindLabel(k[0]))} בכל הרשתות <small>אותו מוצר גם בשם, חברה או ברקוד אחרים</small></h2>
+    <div class="sum">לכל רשת המוצר הכי זול שלה מהסוג הזה, לפי מחיר לק"ג${CITY.kind.get(i)[1]!==1?"":""}. הזול ביותר: ${esc(CITY.stores[o[0].si].chain)}, ${fmt(o[0].perKg)} לק"ג.</div>
+    ${kindRows(o.slice(0,12),i)}${o.length>12?`<a class="kbanner" href="#/k/${encodeURIComponent(k[0])}">לכל ${o.length} הרשתות ←</a>`:`<a class="kbanner" href="#/k/${encodeURIComponent(k[0])}">לכל המוצרים מהסוג הזה ←</a>`}`}
+function kindLine(i){const k=CITY.kind.get(i);if(!k)return "";const o=kindOffers(k[0]);if(o.length<2)return "";
+  return `<a class="kline" href="#/k/${encodeURIComponent(k[0])}">🔄 ${esc(kindLabel(k[0]).replace(/ \(.*\)$/,""))} ב־${o.length} רשתות, מ־${fmt(o[0].perKg)} לק"ג</a>`}
+function kindRows(o,hi){const min=o.length?o[0].perKg:0;return o.map((r,k)=>{const s=CITY.stores[r.si],p=CITY.products[r.j];
+      return `<div class="row${k===0?" best":""}${hi===r.j?" me":""}">${logo(s.chain)}<div class="nm"><b>${s.online?'<span class="onl">אונליין</span> ':""}${esc(s.chain)}${k===0?" 🏆":""}</b><small class="kp"><a href="${plink(p[0])}">${esc(p[1])}</a>${p[2]&&!/^(לא ידוע|כללי|שונות|[-,. ]*)$/.test(p[2])?" · "+esc(p[2]):""}${CITY.bz&&CITY.bz.has(r.j)?'<span class="bztag">בד"ץ</span>':""}</small><small>${r.v[2]?`<span class="ppromo">🏷️ ${esc(promoTxt(r.v))}</span> · `:""}${esc(sname(s))}${s.online?" · + משלוח":""}${r.kg!==1?` · ${fmt(unitPrice(r.v))} לאריזה של ${r.kg<1?Math.round(r.kg*1000)+" גרם":r.kg+' ק"ג'}`:""}</small></div><div class="pr">${fmt(r.perKg)}<small>${k===0?'לק"ג · הזול ביותר':'לק"ג · +'+fmt(r.perKg-min)}</small></div><button class="btn soft" data-act="add" data-i="${r.j}" style="flex:none">+ לסל</button></div>`}).join("")}
+function renderKind(key){
+  const box=$("pg-k"),back=`<button class="back" data-act="back">→ חזרה</button>`;
+  if(!CITY){box.innerHTML=back+waitBox();return}
+  if(!CITY.kinds.has(key)){box.innerHTML=back+`<div class="hint">אין מוצרים מהסוג הזה ב${esc(CITY.city)}.</div>`;return}
+  const o=kindOffers(key),ids=byPopular(i=>{const k=CITY.kind.get(i);return !!k&&k[0]===key});
+  box.innerHTML=back+`<h1>${esc(kindLabel(key))} <small>בכל הרשתות ב${esc(CITY.city)}</small></h1>
+    <p class="meta" style="margin:0 0 12px">${ids.length} מוצרים מהסוג הזה, בשמות ובחברות שונות, אוחדו להשוואה אחת. לכל רשת מוצג המוצר הכי זול שלה, לפי מחיר לק"ג.${bzOnly?' מוצגים רק מוצרי בד"ץ.':""}</p>
+    ${o.length?kindRows(o):`<div class="hint">אין כרגע מחיר במלאי לסוג הזה.</div>`}
+    <h2>כל המוצרים מהסוג הזה</h2>${grid(ids.slice(0,catLimit))}${ids.length>catLimit?`<button class="more" data-act="more">הצג עוד מוצרים</button>`:""}`;
 }
 
 /* ---------- promotions: v=[price,days,[qty,total]?] ---------- */
@@ -757,7 +809,7 @@ function renderBasket(){
    per kilo, for the same amount as the product in the basket. Products marked badatz are only replaced by
    badatz ones, and with "badatz only" on every substitute must be badatz. basket[code].exact turns it off. */
 function kindOf(code){if(!CITY)return null;const i=CITY.code2i.get(code);return i==null?null:CITY.kind.get(i)||null}
-function kindLabel(k){const [n,st]=k.split("|");return n+(st==="t"?" טרי":st==="f"?" קפוא":"")}
+function kindLabel(k){const [n,st]=k.split("|");return n+(st==="t"?" טרי":st==="f"?" קפוא":st==="?"?" (לא כתוב אם טרי או קפוא)":"")}
 function bestAlt(m,i,code){
   const k=CITY.kind.get(i);if(!k||basket[code].exact)return null;
   const needBz=bzOnly||(CITY.bz&&CITY.bz.has(i));
@@ -766,7 +818,8 @@ function bestAlt(m,i,code){
     if(needBz&&!(CITY.bz&&CITY.bz.has(j)))continue;
     const st=status(m,j);if(st==="out")continue;
     const kg=CITY.kind.get(j)[1],med=CITY.kindMed.get(k[0])||0;let perKg=unitPrice(v)/kg;
-    if(j!==i&&perKg<med*0.4){perKg=v[0]/kg;if(perKg<med*0.4)continue}  // promo that can't be per kilo: shelf price
+    if(j!==i&&perKg<med*0.4){perKg=v[0]/kg;if(perKg<med*0.4)continue}
+    if(j!==i&&med&&perKg>med*2.5)continue  // promo that can't be per kilo: shelf price
     const cost=j===i?lineCost(v,basket[code].q):perKg*k[1]*basket[code].q;
     if(!best||cost<best.cost-0.005||(Math.abs(cost-best.cost)<=0.005&&j===i))best={j,v,st,cost,perKg}}
   if(!best)return null;best.same=best.j===i;return best}
