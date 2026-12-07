@@ -591,10 +591,13 @@ FETCHERS = [shufersal, wolt] + [make_cerberus(u, n) for u, n in CERB_CHAINS.item
 
 def write_city(n, city, rows, today, cats=None, report=None):
     """rows: list of (store, items). Products: only barcodes that exist in this city."""
-    codes, keyed = {}, []
+    codes, keyed, bz_codes = {}, [], set()
     for s, items in rows:
         k = {}
         for c, v in items.items():
+            if kinds and kinds.is_badatz(v[1], v[2]) and not (quality and quality.is_internal(c)):
+                bz_codes.add(c)  # one chain writes "בד"ץ" in the name, another doesn't: same barcode, same product
+                                 # (a chain's own short code can mean another product at another chain: not shared)
             key = c
             if quality and quality.is_internal(c) and c in codes and not quality.same_product(codes[c][1], v[1]):
                 # chains' own short codes collide: 2009 is brisket at one chain and bananas at another
@@ -626,7 +629,7 @@ def write_city(n, city, rows, today, cats=None, report=None):
         report[city] = {k: {"count": len(v), "examples": v[:30]} for k, v in found.items()}
     extra = {}
     if kinds:  # fresh/frozen, product kind for basket substitutes, badatz (scripts/kinds.py)
-        sub, kind, bz = kinds.annotate(products, prices)
+        sub, kind, bz = kinds.annotate(products, prices, bz_codes)
         extra = {"sub": sub, "kind": kind, "bz": bz}
     with open(os.path.join(DATA, "city", f"{n}.json"), "w", encoding="utf-8") as f:
         json.dump({"city": city, "products": products, "stores": stores, "prices": prices, **extra},
