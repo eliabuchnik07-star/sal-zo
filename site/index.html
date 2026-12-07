@@ -602,10 +602,14 @@ async function loadCity(){
   // fresh/frozen (meat, poultry, fish), product kind for substitutes, badatz (scripts/kinds.py)
   CITY.sub=d.sub||{};CITY.bz=d.bz?new Set(d.bz):null;CITY.kind=new Map();CITY.kinds=new Map();
   for(const [i,v] of Object.entries(d.kind||{})){CITY.kind.set(+i,v);if(!CITY.kinds.has(v[0]))CITY.kinds.set(v[0],[]);CITY.kinds.get(v[0]).push(+i)}
+  // families: every fresh beef steak together, whatever the cut (owner's request 2026-12-07); fresh and frozen apart
+  for(const [fam,ks] of FAMILIES)for(const [k,ids] of [...CITY.kinds]){const [n,st]=k.split("|");if(!ks.includes(n))continue;
+    const fk="@"+fam+"|"+(st||"");if(!CITY.kinds.has(fk))CITY.kinds.set(fk,[]);CITY.kinds.get(fk).push(...ids)}
   // usual shelf price per kilo of each kind in this city: a substitute far below it (a promo for 100 g, a misread
   // amount) is not trusted
-  CITY.kindMed=new Map();{const per=new Map();byStore.forEach(m=>{for(const [i,v] of m){const k=CITY.kind.get(i);if(!k)continue;
-    if(!per.has(k[0]))per.set(k[0],[]);per.get(k[0]).push(v[0]/k[1])}});
+  CITY.kindMed=new Map();{const per=new Map(),famOf=new Map();for(const [fk,ids] of CITY.kinds)if(fk[0]==="@")for(const i of ids)famOf.set(i,fk);
+    byStore.forEach(m=>{for(const [i,v] of m){const k=CITY.kind.get(i);if(!k)continue;
+    for(const key of [k[0],famOf.get(i)])if(key){if(!per.has(key))per.set(key,[]);per.get(key).push(v[0]/k[1])}}});
     for(const [k,a] of per){a.sort((x,y)=>x-y);CITY.kindMed.set(k,a[a.length>>1])}}
   const chains=[...new Set(d.stores.map(s=>s.chain))];
   $("meta").textContent=`${d.stores.length} סניפים של ${chains.length} רשתות ב${d.city} · ${n.toLocaleString("he-IL")} מוצרים · עודכן ${INDEX.updated}`;
@@ -726,14 +730,15 @@ function kindCards(t,hits){
   for(const k of CITY.kinds.keys()){const l=norm(kindLabel(k));if(w.every(x=>l.includes(x)))seen.set(k,99)}
   for(const i of hits){const k=CITY.kind.get(i);if(k)seen.set(k[0],(seen.get(k[0])||0)+1)}
   const ks=[...seen].filter(([k,n])=>n>=2).map(([k])=>k).map(k=>[k,kindOffers(k)]).filter(([k,o])=>o.length>1)
-    .sort((a,b)=>b[1].length-a[1].length).slice(0,6);
+    .sort((a,b)=>a[0].endsWith("|?")-b[0].endsWith("|?")||b[1].length-a[1].length).slice(0,6);
   if(!ks.length)return "";
   return `<p class="meta" style="margin:0 0 8px">🔄 השוואה לפי סוג מוצר, בלי קשר לחברה ולשם:</p><div class="kcards">${ks.map(([k,o])=>`<a class="kcard" href="#/k/${encodeURIComponent(k)}"><b>${esc(kindLabel(k))}</b><small>ב־${o.length} רשתות · מ־${fmt(o[0].perKg)} לק"ג</small></a>`).join("")}</div>`}
 // product page: the same kind of product at every chain, whatever its name, brand or barcode there
-function kindBox(i){const k=CITY.kind.get(i);if(!k)return "";const o=kindOffers(k[0]);if(o.length<2)return "";
+function famKey(i){for(const [fam,ks] of FAMILIES){const [n,st]=CITY.kind.get(i)[0].split("|");if(ks.includes(n)&&CITY.kinds.has("@"+fam+"|"+st))return "@"+fam+"|"+st}return null}
+function kindBox(i){const k=CITY.kind.get(i);if(!k)return "";const o=kindOffers(k[0]);if(o.length<2)return "";const fk=famKey(i);
   return `<h2 id="kindbox">🔄 ${esc(kindLabel(k[0]))} בכל הרשתות <small>אותו מוצר גם בשם, חברה או ברקוד אחרים</small></h2>
     <div class="sum">לכל רשת המוצר הכי זול שלה מהסוג הזה, לפי מחיר לק"ג${CITY.kind.get(i)[1]!==1?"":""}. הזול ביותר: ${esc(CITY.stores[o[0].si].chain)}, ${fmt(o[0].perKg)} לק"ג.</div>
-    ${kindRows(o.slice(0,12),i)}${o.length>12?`<a class="kbanner" href="#/k/${encodeURIComponent(k[0])}">לכל ${o.length} הרשתות ←</a>`:`<a class="kbanner" href="#/k/${encodeURIComponent(k[0])}">לכל המוצרים מהסוג הזה ←</a>`}`}
+    ${kindRows(o.slice(0,12),i)}${o.length>12?`<a class="kbanner" href="#/k/${encodeURIComponent(k[0])}">לכל ${o.length} הרשתות ←</a>`:`<a class="kbanner" href="#/k/${encodeURIComponent(k[0])}">לכל המוצרים מהסוג הזה ←</a>`}${fk?`<a class="kbanner" href="#/k/${encodeURIComponent(fk)}">🥩 השוו ל${esc(kindLabel(fk))}, מכל הנתחים ←</a>`:""}`}
 function kindLine(i){const k=CITY.kind.get(i);if(!k)return "";const o=kindOffers(k[0]);if(o.length<2)return "";
   return `<a class="kline" href="#/k/${encodeURIComponent(k[0])}">🔄 ${esc(kindLabel(k[0]).replace(/ \(.*\)$/,""))} ב־${o.length} רשתות, מ־${fmt(o[0].perKg)} לק"ג</a>`}
 function kindRows(o,hi){const min=o.length?o[0].perKg:0;return o.map((r,k)=>{const s=CITY.stores[r.si],p=CITY.products[r.j];
@@ -742,7 +747,7 @@ function renderKind(key){
   const box=$("pg-k"),back=`<button class="back" data-act="back">→ חזרה</button>`;
   if(!CITY){box.innerHTML=back+waitBox();return}
   if(!CITY.kinds.has(key)){box.innerHTML=back+`<div class="hint">אין מוצרים מהסוג הזה ב${esc(CITY.city)}.</div>`;return}
-  const o=kindOffers(key),ids=byPopular(i=>{const k=CITY.kind.get(i);return !!k&&k[0]===key});
+  const mem=new Set(CITY.kinds.get(key)),o=kindOffers(key),ids=byPopular(i=>mem.has(i));
   box.innerHTML=back+`<h1>${esc(kindLabel(key))} <small>בכל הרשתות ב${esc(CITY.city)}</small></h1>
     <p class="meta" style="margin:0 0 12px">${ids.length} מוצרים מהסוג הזה, בשמות ובחברות שונות, אוחדו להשוואה אחת. לכל רשת מוצג המוצר הכי זול שלה, לפי מחיר לק"ג.${bzOnly?' מוצגים רק מוצרי בד"ץ.':""}</p>
     ${o.length?kindRows(o):`<div class="hint">אין כרגע מחיר במלאי לסוג הזה.</div>`}
@@ -809,7 +814,8 @@ function renderBasket(){
    per kilo, for the same amount as the product in the basket. Products marked badatz are only replaced by
    badatz ones, and with "badatz only" on every substitute must be badatz. basket[code].exact turns it off. */
 function kindOf(code){if(!CITY)return null;const i=CITY.code2i.get(code);return i==null?null:CITY.kind.get(i)||null}
-function kindLabel(k){const [n,st]=k.split("|");return n+(st==="t"?" טרי":st==="f"?" קפוא":st==="?"?" (לא כתוב אם טרי או קפוא)":"")}
+const FAMILIES=[["סטייקים בקר",["אנטריקוט","סינטה","פילה בקר","סטייק עם עצם","פיקניה","סטייק בקר","שייטל"]]];
+function kindLabel(k){const [n,st]=k.replace(/^@/,"כל ה").split("|");return n+(st==="t"?" טרי":st==="f"?" קפוא":st==="?"?" (לא צוין טרי/קפוא)":"")}
 function bestAlt(m,i,code){
   const k=CITY.kind.get(i);if(!k||basket[code].exact)return null;
   const needBz=bzOnly||(CITY.bz&&CITY.bz.has(i));
