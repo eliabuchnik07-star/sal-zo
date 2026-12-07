@@ -312,6 +312,15 @@ body.docked footer{padding-bottom:96px}
   .phbox{padding:16px;gap:10px}.phbox .prev{max-height:180px}.phbox ul{font-size:.82rem}
 }
 </style>
+<!-- Google Analytics 4 (G-LQ77YT96E2): approved by the owner 2026-12-07. No ads, no personal data.
+     Analytics cookies are off by default in the EU/EEA, UK and Switzerland (cookieless pings only). -->
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"granted"});
+gtag("consent","default",{analytics_storage:"denied",region:["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IS","IE","IT","LV","LI","LT","LU","MT","NL","NO","PL","PT","RO","SK","SI","ES","SE","GB","CH"]});
+gtag("js",new Date());gtag("config","G-LQ77YT96E2",{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LQ77YT96E2"></script>
 </head>
 <body>
 <header>
@@ -979,6 +988,14 @@ $("q").onkeydown=e=>{if(e.key==="Enter")$("q").blur()};
 document.addEventListener("click",e=>{const a=e.target.closest('a[href="#/"]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;
   e.preventDefault();clearTimeout(timer);$("q").value="";$("q").blur();
   if(location.hash!=="#/")location.hash="#/";else route();window.scrollTo(0,0)});
+/* ---------- analytics (GA4): page views, city choice, basket comparisons. Counts only, nothing personal. ---------- */
+const ga=(n,p)=>{try{gtag("event",n,p||{})}catch(e){}};
+let gaLastPage="",gaLastCompare="";
+const _route=route;route=function(){_route.apply(this,arguments);const path="/"+(PAGE==="home"?"":PAGE);if(path!==gaLastPage){gaLastPage=path;ga("page_view",{page_path:path,page_title:document.title})}};
+const _renderStores=renderStores;renderStores=function(){_renderStores.apply(this,arguments);
+  try{const codes=Object.keys(basket);if(!CITY||!codes.length)return;const sig=CITY.city+"|"+codes.sort().join(",");
+    if(sig!==gaLastCompare){gaLastCompare=sig;ga("compare_basket",{city:CITY.city,items:codes.reduce((a,c)=>a+basket[c].q,0),products:codes.length})}}catch(e){}};
+$("city").addEventListener("change",()=>ga("select_city",{city:$("city").value}));
 window.addEventListener("hashchange",()=>{navs++;route()});
 route();boot();
 </script>
