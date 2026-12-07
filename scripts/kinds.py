@@ -10,6 +10,12 @@ Owner's request (2026-12-07):
 - "Badatz only": the price files have no kashrut field, so badatz is detected only where the chain writes
   it in the product name (or the manufacturer field). Hechsherim counted (owner's list): בד"ץ in general,
   הרב מחפוד (בד"ץ יורה דעה), עטרה, חב"ד, הרב עדני, הרב רובין, תפארת ישראל, חסלט.
+  "בד"ץ in general" includes the named badatz courts: העדה החרדית, בית יוסף, קהילות, בעלז (מחזיקי הדת),
+  שארית ישראל. Not counted: "מהדרין" alone (also the Rabbanut's mehadrin) and private hechsherim not on the list.
+- 2026-12-07 (owner: "everything that is badatz should appear"): a barcode is badatz when ANY chain's name for it
+  says so (one product, one barcode: chains write the same product differently), or when it is listed with a
+  documented source in scripts/badatz_list.json (barcodes, or a whole manufacturer / product line).
+  A wrong badatz mark is worse than a missing one: nothing is guessed.
 
 Run directly to test one name:  python3 scripts/kinds.py "חזה עוף טרי בד"ץ 1 ק"ג" "1 ק\"ג"
 """
@@ -27,12 +33,42 @@ def _norm(s):
 
 
 # ---------- badatz ----------
+# בד"ץ / בד"צ (chains write both the final and the regular tsadi), the owner's list, and the named badatz courts
 BADATZ = re.compile(
-    r" (ב?בדץ|בד ץ|מחפוד|יורה דעה|עטרה|ב?חבד|עדני|רובין|תפארת ישראל|חסלט|מהדרין בדץ) ")
+    r" (ב?בדץ|ב?בדצ|בד ץ|בד צ|מחפוד|יורה דעה|עטרה|ב?חבד|עדני|רובין|תפארת ישראל|חסלט"
+    r"|העדה החרדית|העדה|בית יוסף|קהילות|בעלז|מחזיקי הדת|שארית ישראל) ")
 
 
 def is_badatz(name, manufacturer=""):
     return bool(BADATZ.search(_norm(name)) or BADATZ.search(_norm(manufacturer)))
+
+
+# ---------- documented list (scripts/badatz_list.json) ----------
+_LIST = None
+
+
+def _load_list():
+    global _LIST
+    if _LIST is None:
+        import json, os
+        try:
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "badatz_list.json"), encoding="utf-8") as f:
+                d = json.load(f)
+        except (OSError, ValueError):
+            d = {}
+        makers = []
+        for m in d.get("makers", []):
+            if m.get("source"):  # no source, no mark
+                makers.append((re.compile(m["maker"]), re.compile(m["line"]) if m.get("line") else None))
+        _LIST = ({c for c, v in d.get("barcodes", {}).items() if v.get("source")}, makers)
+    return _LIST
+
+
+def listed_badatz(code, name="", manufacturer=""):
+    codes, makers = _load_list()
+    if code in codes:
+        return True
+    return any(mk.search(manufacturer or "") and (ln is None or ln.search(name or "")) for mk, ln in makers)
 
 
 # ---------- fresh / frozen ----------
@@ -222,17 +258,18 @@ def _median(v):
     return v[len(v) // 2] if v else 0
 
 
-def annotate(products, prices=None):
+def annotate(products, prices=None, bz_codes=()):
     """products: [[code, name, manufacturer, unit, category], ...] after quality.fix_city.
     Returns the extra city fields:
       sub:  {index: 't'|'f'} for meat/poultry/fish (fresh / frozen, missing = not marked)
       kind: {index: [kind, kilos]} for raw meat, poultry and fish whose amount is known
-      bz:   [index, ...] products marked badatz in their name"""
+      bz:   [index, ...] badatz products: named so by any chain (bz_codes: barcodes whose name at some chain
+            says badatz), or listed in badatz_list.json"""
     sub, kinds, bz = {}, {}, []
     for i, p in enumerate(products):
         name, manu, unit = p[1], p[2], p[3]
         cat = p[4] if len(p) > 4 else None
-        if is_badatz(name, manu):
+        if is_badatz(name, manu) or p[0] in bz_codes or listed_badatz(p[0], name, manu):
             bz.append(i)
         # only meat, fish and poultry are merged by kind (owner, 2026-12-07: not cottage cheese and the like);
         # produce_kind() is kept but not used
