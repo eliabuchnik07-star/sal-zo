@@ -1,4 +1,5 @@
-run started 2026-12-09T12:18, finished 2026-12-09T12:49
+run started 2026-12-09T13:18, finished 2026-12-09T13:49
+could not upload log: HTTP Error 409: Conflict
 hazi hinam: 13 stores, 13 price files, 13 promo files
 uploaded hazihinam 13 stores
 CBS locality list: 1327 names
