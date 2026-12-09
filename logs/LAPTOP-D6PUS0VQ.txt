@@ -1,15 +1,1 @@
-run started 2026-12-09T23:19, finished 2026-12-09T23:51
-hazi hinam: 13 stores, 13 price files, 13 promo files
-uploaded hazihinam 13 stores
-CBS locality list: 1327 names
-carrefour: 147 stores, 147 price files, 147 promo files
-uploaded carrefour 147 stores
-victory: 59 stores, 59 price files, 59 promo files
-uploaded victory 59 stores
-mahsaneihashuk: 62 stores, 62 price files, 62 promo files
-uploaded mahsaneihashuk 62 stores
-hcohen: 2 stores, 2 price files, 2 promo files
-uploaded hcohen 2 stores
-super-pharm: 307 stores, 306 price files, 306 promo files
-uploaded superpharm 306 stores
-asked GitHub to update the site
+run started 2026-12-10T00:40, still running
