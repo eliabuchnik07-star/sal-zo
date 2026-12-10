@@ -1,23 +1,10 @@
 {
- "generated_at": "2026-12-10T07:33:25+02:00",
+ "generated_at": "2026-12-10T13:33:36+02:00",
  "timezone": "Asia/Jerusalem",
  "bot_url": "https://t.me/ZolDealsIL_bot",
  "channel_url": "https://t.me/ZolDealsIL",
  "posts_per_day": 1,
  "slots": [
-  {
-   "key": "2026-12-10T10:00|instagram",
-   "network": "instagram",
-   "time": "2026-12-10T10:00:00+02:00",
-   "type": "product",
-   "product_id": "1005005062970257",
-   "title": "גרמני אולטרה-דק לא מלקט פצעים שחורים עם 5 תאים לסלון יופי, כלי סריקה וסגירה מיוחד לטיפול באקנה",
-   "price": 5.99,
-   "aff_link": "https://s.click.aliexpress.com/e/_c4evJt3B",
-   "image": "https://wsrv.nl/?url=https%3A%2F%2Fae-pic-a1.aliexpress-media.com%2Fkf%2FSdfcd174442074fd0b2d5d4819a10c371l.jpg&w=1080&h=1080&fit=contain&cbg=white&output=jpg&q=90",
-   "text": "🔥 דיל שאסור לפספס!\n\nגרמני אולטרה-דק לא מלקט פצעים שחורים עם 5 תאים לסלון יופי, כלי סריקה וסגירה מיוחד לטיפו...\n\n💰 רק ₪5.99 במקום ₪18.27 (67% הנחה)\n⭐ 94.9% ביקורות חיוביות | משלוח לישראל\n\n🔗 רוצים את המוצר? כתבו את שמו לבוט @ZolDealsIL_bot ותקבלו קישור + עוד 4 אפשרויות זולות\n🔎 מחפשים משהו אחר? הבוט ימצא לכם את 5 הזולים ביותר\n📢 עוד דילים כל יום בערוץ הטלגרם Zol Deals IL\n👆 הקישורים לבוט ולערוץ בביו\n\nמק״ט: 1005005062970257\n* פרסומת | קישור שותפים\n\n#אליאקספרס #דילים #מבצעים #קניותברשת #זולדילס #aliexpress #deals",
-   "tiktok_title": "גרמני אולטרה-דק לא מלקט פצעים שחורים עם 5 תאים לסלון יופי, כלי סריקה וסגירה מ..."
-  },
   {
    "key": "2026-12-10T18:05|facebook",
    "network": "facebook",
@@ -118,6 +105,19 @@
    "video": "https://cdn.jsdelivr.net/gh/eliabuchnik07-star/sal-zo@zol-media/zol-media/promo-channel.mp4",
    "cover": "https://cdn.jsdelivr.net/gh/eliabuchnik07-star/sal-zo@zol-media/zol-media/promo-channel_cover.jpg",
    "tiktok_title": "Zol Deals IL - הדילים הכי זולים מאליאקספרס"
+  },
+  {
+   "key": "2026-12-13T10:00|instagram",
+   "network": "instagram",
+   "time": "2026-12-13T10:00:00+02:00",
+   "type": "product",
+   "product_id": "1005007216513827",
+   "title": "מסור ביצים מולטיפונקציונלי עם בסיס PP, 2 ב-1, חוט פלדת אל-חלד לתליית כלי מטבח איכותיים",
+   "price": 8.93,
+   "aff_link": "https://s.click.aliexpress.com/e/_c4evPpmZ",
+   "image": "https://wsrv.nl/?url=https%3A%2F%2Fae-pic-a1.aliexpress-media.com%2Fkf%2FS15f19531590e45d1a9a4741541fef96aF.jpg&w=1080&h=1080&fit=contain&cbg=white&output=jpg&q=90",
+   "text": "🛒 שווה כל שקל\n\nמסור ביצים מולטיפונקציונלי עם בסיס PP, 2 ב-1, חוט פלדת אל-חלד לתליית כלי מטבח איכותיים\n\n💰 רק ₪8.93 במקום ₪30.45 (70% הנחה)\n⭐ 90.8% ביקורות חיוביות | משלוח לישראל\n\n🔗 רוצים את המוצר? כתבו את שמו לבוט @ZolDealsIL_bot ותקבלו קישור + עוד 4 אפשרויות זולות\n🔎 מחפשים משהו אחר? הבוט ימצא לכם את 5 הזולים ביותר\n📢 עוד דילים כל יום בערוץ הטלגרם Zol Deals IL\n👆 הקישורים לבוט ולערוץ בביו\n\nמק״ט: 1005007216513827\n* פרסומת | קישור שותפים\n\n#אליאקספרס #דילים #מבצעים #קניותברשת #זולדילס #aliexpress #deals",
+   "tiktok_title": "מסור ביצים מולטיפונקציונלי עם בסיס PP, 2 ב-1, חוט פלדת אל-חלד לתליית כלי מטבח..."
   }
  ]
 }
