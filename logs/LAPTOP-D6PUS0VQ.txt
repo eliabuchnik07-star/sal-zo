@@ -1,16 +1,1 @@
-run started 2026-12-10T12:18, finished 2026-12-10T12:50
-could not upload log: HTTP Error 409: Conflict
-hazi hinam: 13 stores, 13 price files, 13 promo files
-uploaded hazihinam 13 stores
-CBS locality list: 1327 names
-carrefour: 147 stores, 144 price files, 144 promo files
-uploaded carrefour 144 stores
-victory: 59 stores, 59 price files, 59 promo files
-uploaded victory 59 stores
-mahsaneihashuk: 62 stores, 61 price files, 61 promo files
-uploaded mahsaneihashuk 61 stores
-hcohen: 2 stores, 2 price files, 2 promo files
-uploaded hcohen 2 stores
-super-pharm: 307 stores, 306 price files, 306 promo files
-uploaded superpharm 306 stores
-asked GitHub to update the site
+run started 2026-12-10T14:19, still running
