@@ -1,1 +1,15 @@
-run started 2026-12-11T07:03, still running
+run started 2026-12-11T07:03, finished 2026-12-11T07:23
+hazi hinam: 13 stores, 13 price files, 13 promo files
+uploaded hazihinam 13 stores
+CBS locality list: 1327 names
+carrefour: 147 stores, 146 price files, 146 promo files
+uploaded carrefour 146 stores
+victory: 59 stores, 59 price files, 59 promo files
+uploaded victory 59 stores
+mahsaneihashuk: 62 stores, 52 price files, 52 promo files
+uploaded mahsaneihashuk 52 stores
+hcohen: 2 stores, 2 price files, 2 promo files
+uploaded hcohen 2 stores
+super-pharm first visit: HTTP 492 from https://prices.super-pharm.co.il/: access denied.<br> =======================<br> Client IP:84.13.73.204<br> Host_Domain:prices.super-pharm.co.il<br> Timestamp:2026-12-11T05:23:31.883230867+00:00<br> Status_Code:492<br> Request_ID:773d9493bedc94f84679380b00d2070e<br> Session_ID:f43cec42220cd626595e72d83808f7b02cc4aa08f846eadae49fd321
+failed superpharm HTTP 492 from https://prices.super-pharm.co.il/?Category-equals=Stores&page=1: access denied.<br> =======================<br> Client IP:84.13.73.204<br> Host_Domain:prices.super-pharm.co.il<br> Timestamp:2026-12-11T05:23:51.616391002+00:00<br> Status_Code:492<br> Request_ID:7b3800635f8dd8723f194de3b08d5998<br> Session_ID:f43cec42220cd626595e72d83808f7b02cc4aa08f846eadae49fd321
+asked GitHub to update the site
