@@ -1,21 +1,10 @@
 {
- "generated_at": "2026-12-12T07:35:16+02:00",
+ "generated_at": "2026-12-12T13:35:33+02:00",
  "timezone": "Asia/Jerusalem",
  "bot_url": "https://t.me/ZolDealsIL_bot",
  "channel_url": "https://t.me/ZolDealsIL",
  "posts_per_day": 1,
  "slots": [
-  {
-   "key": "2026-12-12T10:00|instagram",
-   "network": "instagram",
-   "time": "2026-12-12T10:00:00+02:00",
-   "type": "promo",
-   "promo_id": "promo-search",
-   "text": "🔎 מחפשים משהו באליאקספרס ולא יודעים מה הכי זול?\n\nכתבו לבוט Zol Deals IL את שם המוצר, בעברית או באנגלית, ותקבלו מיד את 5 ההצעות הכי זולות - כולל משלוח לישראל ועם ביקורות טובות.\n\n🤖 הבוט: @ZolDealsIL_bot\n📢 דילים כל יום: הקישור בביו\n\n* פרסומת | קישורי שותפים\n\n#אליאקספרס #דילים #מבצעים #קניותברשת #זולדילס #aliexpress #deals",
-   "video": "https://cdn.jsdelivr.net/gh/eliabuchnik07-star/sal-zo@zol-media/zol-media/promo-search.mp4",
-   "cover": "https://cdn.jsdelivr.net/gh/eliabuchnik07-star/sal-zo@zol-media/zol-media/promo-search_cover.jpg",
-   "tiktok_title": "Zol Deals IL - הדילים הכי זולים מאליאקספרס"
-  },
   {
    "key": "2026-12-12T18:05|facebook",
    "network": "facebook",
@@ -57,14 +46,14 @@
    "network": "facebook",
    "time": "2026-12-13T18:05:00+02:00",
    "type": "product",
-   "product_id": "1005011573953335",
-   "title": "חיישן נוכחות רדאר Zigbee 24G Mmwave גלאי אדם זיהוי תנועה/זיהוי סטטי עבור Tuya Z2M אזעקת אוטומציה של אבטחת בית חכם",
-   "price": 11.39,
-   "aff_link": "https://s.click.aliexpress.com/e/_c4Betbod",
-   "image": "https://wsrv.nl/?url=https%3A%2F%2Fae-pic-a1.aliexpress-media.com%2Fkf%2FS533f96dc6fc44b359f8fc579d65bba9d8.png&w=1080&h=1080&fit=contain&cbg=white&output=jpg&q=90",
-   "text": "💥 מצאנו לכם מציאה!\n\nחיישן נוכחות רדאר Zigbee 24G Mmwave גלאי אדם זיהוי תנועה/זיהוי סטטי עבור Tuya Z2M אזעקת...\n\n💰 רק ₪11.39 במקום ₪27.89 (59% הנחה)\n⭐ 92.6% ביקורות חיוביות | משלוח לישראל\n\n👈 לרכישה: https://s.click.aliexpress.com/e/_c4Betbod\n\n🔎 מחפשים משהו אחר? כתבו לבוט ותקבלו את 5 הזולים ביותר: https://t.me/ZolDealsIL_bot\n📢 עוד דילים כל יום בערוץ הטלגרם: https://t.me/ZolDealsIL\n\nמק״ט: 1005011573953335\n* פרסומת | קישור שותפים\n\n#אליאקספרס #דילים #מבצעים",
-   "tiktok_title": "חיישן נוכחות רדאר Zigbee 24G Mmwave גלאי אדם זיהוי תנועה/זיהוי סטטי עבור Tuya...",
-   "replaced": "1005007408888801"
+   "product_id": "1005010524759727",
+   "title": "【CCC】Baseus 25000mAh 145W Power Bank כבל USB-C כפול מובנה טעינה מהירה תצוגה דיגיטלית Power Bank עבור Mac iPhone Samsung",
+   "price": 223.65,
+   "aff_link": "https://s.click.aliexpress.com/e/_c4U7SXjX",
+   "image": "https://wsrv.nl/?url=https%3A%2F%2Fae-pic-a1.aliexpress-media.com%2Fkf%2FS1d907c20fb6f4fd688d722f0ed97bdaeZ.jpg&w=1080&h=1080&fit=contain&cbg=white&output=jpg&q=90",
+   "text": "😍 המוצר שכולם קונים עכשיו\n\n【CCC】Baseus 25000mAh 145W Power Bank כבל USB-C כפול מובנה טעינה מהירה תצוגה דיגיטלית Po...\n\n💰 רק ₪223.65 במקום ₪551.58 (59% הנחה)\n⭐ 98.5% ביקורות חיוביות | משלוח לישראל\n\n👈 לרכישה: https://s.click.aliexpress.com/e/_c4U7SXjX\n\n🔎 מחפשים משהו אחר? כתבו לבוט ותקבלו את 5 הזולים ביותר: https://t.me/ZolDealsIL_bot\n📢 עוד דילים כל יום בערוץ הטלגרם: https://t.me/ZolDealsIL\n\nמק״ט: 1005010524759727\n* פרסומת | קישור שותפים\n\n#אליאקספרס #דילים #מבצעים",
+   "tiktok_title": "【CCC】Baseus 25000mAh 145W Power Bank כבל USB-C כפול מובנה טעינה מהירה תצוגה ד...",
+   "replaced": "1005011573953335"
   },
   {
    "key": "2026-12-13T19:10|tiktok",
@@ -87,10 +76,10 @@
    "type": "product",
    "product_id": "1005010044185330",
    "title": "פנס לד חזק במיוחד, עוצמת אור 2000 לומן, פנס טקטי עם תצוגת עוצמת אור, טעינה באמצעות USB, מתאים לקמפינג, דיג, למצבי חיר...",
-   "price": 11.49,
-   "aff_link": "https://s.click.aliexpress.com/s/pyFri10M6ltAv61YZY9TfrxiDaaFXRreuZWJMeLtD8jig1wPxn51K2eq59ds8iT5Wl5L3w5KJyrl7SjOO3B0oJ0Xjwnc7n8AQA7gf5qnT4sCyU05LNms9JvyWQNFHNKtzBcoBpSguMg3UBR1FOODkmGTloXosMhqhnKgzzuJPYPxewVvzupiAiKSJA5SK0iQRxmaQ7UPG0AP2HC7uLitVpvXIfjMl7RnsnN7B8FrGfP9TWP7emQeaXV90Bp9fLEiLeKHsRf9R2jgKD32Axm5na4bRJdkhGVyv3GcDgMjmYrrZWinWctR9gnPwA4oBasKux3b4DcOtVxNDiW9JDYGVwc6EdVqbKZMHfGc7d7dpEIqUuIgAxB7b7TMFlPe3kJt3iql22qEoTNA01rdvkCLcuaGfxQUadvsnx58zgKeanyMOx9HlwDb8Galr9tF47dAeJIsFYEBh59wBmRuV3GwwLKT1zLSEVgPnEXRQcgx4tWauPbB0n70AizBF8245roHZfjm47l4SCJUchM9zZsFR37O3uMhpk2NWTQjm1syxSrcP9QPPYkOfGNTs8tF5brphCRqAthkuVraGWF1m0uiWVtR0DJmdHHeM21vak1IUOp0FVwwtlap67wvKx0nqDTiluJsHs3CyfYnNoT4IVD4FGLgBZLAZtM31B6xWZCuYvAzwUhWYExXBTzKvPAFMIdg7Mxf9NRR1D8sP0Krtfh63eRsplllE8MZqIH8rE3UmqdQtSRz2Zhk2Ya0ucElNJrGyPMvd2FGrn2uFqMKW2DC6ASwpwMTxwoOavxy5jjIoM8hyzI6v982KzIZE2fCkk51eIwDpEgEKAfpVIAS7B0JJ8BmHkDMCnjqLGl00uyVaIgLeudYtwOTEASmVQ5ge8vL0cDNFhjdqYLUzVFfkRIAmTcNx3ToEOJsU5vyLY9qh8svWh8DAKY66ipvEeZEiKsdK9H4M4jrT6dwMWobes6X1qpn5rq4BT4rqbFvqtKxJr1GDcoTCeMDIrGWjCbqrhOCG6dgsIla",
+   "price": 11.59,
+   "aff_link": "https://s.click.aliexpress.com/e/_c4T24Cbb",
    "image": "https://wsrv.nl/?url=https%3A%2F%2Fae-pic-a1.aliexpress-media.com%2Fkf%2FS96ab7a24988f43b8a13260cdcfc1c8a9i.jpg&w=1080&h=1080&fit=contain&cbg=white&output=jpg&q=90",
-   "text": "😍 המוצר שכולם קונים עכשיו\n\nפנס לד חזק במיוחד, עוצמת אור 2000 לומן, פנס טקטי עם תצוגת עוצמת אור, טעינה באמצעות USB,...\n\n💰 רק ₪11.49 במקום ₪24.06 (52% הנחה)\n⭐ 98.0% ביקורות חיוביות | משלוח לישראל\n\n🔗 רוצים את המוצר? כתבו את שמו לבוט @ZolDealsIL_bot ותקבלו קישור + עוד 4 אפשרויות זולות\n🔎 מחפשים משהו אחר? הבוט ימצא לכם את 5 הזולים ביותר\n📢 עוד דילים כל יום בערוץ הטלגרם Zol Deals IL\n👆 הקישורים לבוט ולערוץ בביו\n\nמק״ט: 1005010044185330\n* פרסומת | קישור שותפים\n\n#אליאקספרס #דילים #מבצעים #קניותברשת #זולדילס #aliexpress #deals",
+   "text": "🛒 שווה כל שקל\n\nפנס לד חזק במיוחד, עוצמת אור 2000 לומן, פנס טקטי עם תצוגת עוצמת אור, טעינה באמצעות USB,...\n\n💰 רק ₪11.59 במקום ₪24.26 (52% הנחה)\n⭐ 98.0% ביקורות חיוביות | משלוח לישראל\n\n🔗 רוצים את המוצר? כתבו את שמו לבוט @ZolDealsIL_bot ותקבלו קישור + עוד 4 אפשרויות זולות\n🔎 מחפשים משהו אחר? הבוט ימצא לכם את 5 הזולים ביותר\n📢 עוד דילים כל יום בערוץ הטלגרם Zol Deals IL\n👆 הקישורים לבוט ולערוץ בביו\n\nמק״ט: 1005010044185330\n* פרסומת | קישור שותפים\n\n#אליאקספרס #דילים #מבצעים #קניותברשת #זולדילס #aliexpress #deals",
    "tiktok_title": "פנס לד חזק במיוחד, עוצמת אור 2000 לומן, פנס טקטי עם תצוגת עוצמת אור, טעינה בא...",
    "replaced": "1005007784423483"
   },
@@ -119,6 +108,19 @@
    "image": "https://wsrv.nl/?url=https%3A%2F%2Fae-pic-a1.aliexpress-media.com%2Fkf%2FSe3c91ab1866c4f00975d2126e3b1cb46v.jpeg&w=1080&h=1080&fit=contain&cbg=white&output=jpg&q=90",
    "text": "🛒 שווה כל שקל\n\nמקרן Magcubic 8K Wifi6 290ANSI אנדרואיד 14, Wi-Fi כפול, Allwinner H726, BT5.4, 1280*720...\n\n💰 רק ₪213.29 במקום ₪488.39 (56% הנחה)\n⭐ 93.8% ביקורות חיוביות | משלוח לישראל\n\n🔗 רוצים את המוצר? כתבו את שמו לבוט @ZolDealsIL_bot ותקבלו קישור + עוד 4 אפשרויות זולות\n🔎 מחפשים משהו אחר? הבוט ימצא לכם את 5 הזולים ביותר\n📢 עוד דילים כל יום בערוץ הטלגרם Zol Deals IL\n👆 הקישורים לבוט ולערוץ בביו\n\nמק״ט: 1005005565049006\n* פרסומת | קישור שותפים\n\n#אליאקספרס #דילים #גאדג׳טים #tiktokmademebuyit #aliexpressfinds",
    "tiktok_title": "מקרן Magcubic 8K Wifi6 290ANSI אנדרואיד 14, Wi-Fi כפול, Allwinner H726, BT5.4..."
+  },
+  {
+   "key": "2026-12-15T10:00|instagram",
+   "network": "instagram",
+   "time": "2026-12-15T10:00:00+02:00",
+   "type": "product",
+   "product_id": "1005012031520413",
+   "title": "חבילה מרובה של קישוטי קיר תלת-ממדיים בצבעי גקו - קישוטי בית מודפסים לעיצוב חדרים ומתנות לחגים - צבעים אקראיים",
+   "price": 11.09,
+   "aff_link": "https://s.click.aliexpress.com/e/_c3yJw6I1",
+   "image": "https://wsrv.nl/?url=https%3A%2F%2Fae-pic-a1.aliexpress-media.com%2Fkf%2FSdca8d03af8ec445f85a513282f94062fu.png&w=1080&h=1080&fit=contain&cbg=white&output=jpg&q=90",
+   "text": "😍 המוצר שכולם קונים עכשיו\n\nחבילה מרובה של קישוטי קיר תלת-ממדיים בצבעי גקו - קישוטי בית מודפסים לעיצוב חדרים ומתנות...\n\n💰 רק ₪11.09 במקום ₪23.96 (53% הנחה)\n⭐ 94.7% ביקורות חיוביות | משלוח לישראל\n\n🔗 רוצים את המוצר? כתבו את שמו לבוט @ZolDealsIL_bot ותקבלו קישור + עוד 4 אפשרויות זולות\n🔎 מחפשים משהו אחר? הבוט ימצא לכם את 5 הזולים ביותר\n📢 עוד דילים כל יום בערוץ הטלגרם Zol Deals IL\n👆 הקישורים לבוט ולערוץ בביו\n\nמק״ט: 1005012031520413\n* פרסומת | קישור שותפים\n\n#אליאקספרס #דילים #מבצעים #קניותברשת #זולדילס #aliexpress #deals",
+   "tiktok_title": "חבילה מרובה של קישוטי קיר תלת-ממדיים בצבעי גקו - קישוטי בית מודפסים לעיצוב חד..."
   }
  ]
 }
