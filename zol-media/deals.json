@@ -1,21 +1,10 @@
 {
- "generated_at": "2026-12-22T07:48:46+02:00",
+ "generated_at": "2026-12-22T13:48:58+02:00",
  "timezone": "Asia/Jerusalem",
  "bot_url": "https://t.me/ZolDealsIL_bot",
  "channel_url": "https://t.me/ZolDealsIL",
  "posts_per_day": 1,
  "slots": [
-  {
-   "key": "2026-12-22T10:00|instagram",
-   "network": "instagram",
-   "time": "2026-12-22T10:00:00+02:00",
-   "type": "promo",
-   "promo_id": "promo-photo",
-   "text": "📷 ראיתם מוצר ולא יודעים איך קוראים לו?\n\nשלחו תמונה לבוט Zol Deals IL - הוא יזהה את המוצר וימצא לכם את 5 ההצעות הכי זולות באליאקספרס עם משלוח לישראל.\n\n🤖 הבוט: @ZolDealsIL_bot\n📢 דילים כל יום: הקישור בביו\n\n* פרסומת | קישורי שותפים\n\n#אליאקספרס #דילים #מבצעים #קניותברשת #זולדילס #aliexpress #deals",
-   "video": "https://cdn.jsdelivr.net/gh/eliabuchnik07-star/sal-zo@zol-media/zol-media/promo-photo.mp4",
-   "cover": "https://cdn.jsdelivr.net/gh/eliabuchnik07-star/sal-zo@zol-media/zol-media/promo-photo_cover.jpg",
-   "tiktok_title": "Zol Deals IL - הדילים הכי זולים מאליאקספרס"
-  },
   {
    "key": "2026-12-22T18:05|facebook",
    "network": "facebook",
@@ -119,6 +108,19 @@
    "text": "🔥 דיל שאסור לפספס!\n\nליל הברווז אור לילה קישוט חמוד קריקטורה חיה לילה אור חג המולד מתנות לילדים חדר השינה\n\n💰 רק ₪7.49 במקום ₪22.03 (66% הנחה)\n⭐ 95.2% ביקורות חיוביות | משלוח לישראל\n\n🔗 רוצים את המוצר? כתבו את שמו לבוט @ZolDealsIL_bot ותקבלו קישור + עוד 4 אפשרויות זולות\n🔎 מחפשים משהו אחר? הבוט ימצא לכם את 5 הזולים ביותר\n📢 עוד דילים כל יום בערוץ הטלגרם Zol Deals IL\n👆 הקישורים לבוט ולערוץ בביו\n\nמק״ט: 1005007245944146\n* פרסומת | קישור שותפים\n\n#אליאקספרס #דילים #גאדג׳טים #tiktokmademebuyit #aliexpressfinds",
    "tiktok_title": "ליל הברווז אור לילה קישוט חמוד קריקטורה חיה לילה אור חג המולד מתנות לילדים חד...",
    "replaced": "1005009695921276"
+  },
+  {
+   "key": "2026-12-25T10:00|instagram",
+   "network": "instagram",
+   "time": "2026-12-25T10:00:00+02:00",
+   "type": "product",
+   "product_id": "1005011534379078",
+   "title": "נרתיק טלפון שקוף ועמיד למים מ-PVC עם מסך מגע זוהר, תיק יבש עם אטם נעילה לשחייה, צלילה, מעיינות חמים ורפטינג",
+   "price": 6.01,
+   "aff_link": "https://s.click.aliexpress.com/e/_c3XuZI1y",
+   "image": "https://wsrv.nl/?url=https%3A%2F%2Fae-pic-a1.aliexpress-media.com%2Fkf%2FS5b2b27690b524a3db3acf0b9403d818fe.jpg&w=1080&h=1080&fit=contain&cbg=white&output=jpg&q=90",
+   "text": "🛒 שווה כל שקל\n\nנרתיק טלפון שקוף ועמיד למים מ-PVC עם מסך מגע זוהר, תיק יבש עם אטם נעילה לשחייה, צלילה, ...\n\n💰 רק ₪6.01 במקום ₪13.92 (56% הנחה)\n⭐ 92.3% ביקורות חיוביות | משלוח לישראל\n\n🔗 רוצים את המוצר? כתבו את שמו לבוט @ZolDealsIL_bot ותקבלו קישור + עוד 4 אפשרויות זולות\n🔎 מחפשים משהו אחר? הבוט ימצא לכם את 5 הזולים ביותר\n📢 עוד דילים כל יום בערוץ הטלגרם Zol Deals IL\n👆 הקישורים לבוט ולערוץ בביו\n\nמק״ט: 1005011534379078\n* פרסומת | קישור שותפים\n\n#אליאקספרס #דילים #מבצעים #קניותברשת #זולדילס #aliexpress #deals",
+   "tiktok_title": "נרתיק טלפון שקוף ועמיד למים מ-PVC עם מסך מגע זוהר, תיק יבש עם אטם נעילה לשחיי..."
   }
  ]
 }
