@@ -1,45 +1,23 @@
 {
- "generated_at": "2026-12-22T13:48:58+02:00",
+ "generated_at": "2026-12-22T19:49:22+02:00",
  "timezone": "Asia/Jerusalem",
  "bot_url": "https://t.me/ZolDealsIL_bot",
  "channel_url": "https://t.me/ZolDealsIL",
  "posts_per_day": 1,
  "slots": [
   {
-   "key": "2026-12-22T18:05|facebook",
-   "network": "facebook",
-   "time": "2026-12-22T18:05:00+02:00",
-   "type": "promo",
-   "promo_id": "promo-channel",
-   "text": "🔥 3 דילים חמים מאליאקספרס כל יום!\n\nמוצרים עם ביקורות טובות, מחיר כולל משלוח לישראל, בלי ספאם.\n\n📢 הצטרפו לערוץ: https://t.me/ZolDealsIL\n🔎 מחפשים משהו מסוים? https://t.me/ZolDealsIL_bot\n\n* פרסומת | קישורי שותפים\n\n#אליאקספרס #דילים #מבצעים",
-   "video": "https://cdn.jsdelivr.net/gh/eliabuchnik07-star/sal-zo@zol-media/zol-media/promo-channel.mp4",
-   "cover": "https://cdn.jsdelivr.net/gh/eliabuchnik07-star/sal-zo@zol-media/zol-media/promo-channel_cover.jpg",
-   "tiktok_title": "Zol Deals IL - הדילים הכי זולים מאליאקספרס"
-  },
-  {
-   "key": "2026-12-22T19:10|tiktok",
-   "network": "tiktok",
-   "time": "2026-12-22T19:10:00+02:00",
-   "type": "promo",
-   "promo_id": "promo-search",
-   "text": "🔎 מחפשים משהו באליאקספרס ולא יודעים מה הכי זול?\n\nכתבו לבוט Zol Deals IL את שם המוצר, בעברית או באנגלית, ותקבלו מיד את 5 ההצעות הכי זולות - כולל משלוח לישראל ועם ביקורות טובות.\n\n🤖 הבוט: @ZolDealsIL_bot\n📢 דילים כל יום: הקישור בביו\n\n* פרסומת | קישורי שותפים\n\n#אליאקספרס #דילים #גאדג׳טים #tiktokmademebuyit #aliexpressfinds",
-   "video": "https://cdn.jsdelivr.net/gh/eliabuchnik07-star/sal-zo@zol-media/zol-media/promo-search.mp4",
-   "cover": "https://cdn.jsdelivr.net/gh/eliabuchnik07-star/sal-zo@zol-media/zol-media/promo-search_cover.jpg",
-   "tiktok_title": "Zol Deals IL - הדילים הכי זולים מאליאקספרס"
-  },
-  {
    "key": "2026-12-23T10:00|instagram",
    "network": "instagram",
    "time": "2026-12-23T10:00:00+02:00",
    "type": "product",
-   "product_id": "1005009454809241",
-   "title": "תיק רשת כדורסל מעובה, תיק אחסון רשת כדורסל ניילון איכותי לאימונים ולכל סוגי הכדורים ﻿",
-   "price": 4.34,
-   "aff_link": "https://s.click.aliexpress.com/e/_c3dT75Fr",
-   "image": "https://wsrv.nl/?url=https%3A%2F%2Fae-pic-a1.aliexpress-media.com%2Fkf%2FS09fdd41dcdc24aaea83534d77b8dd1f7w.jpg&w=1080&h=1080&fit=contain&cbg=white&output=jpg&q=90",
-   "text": "🛒 שווה כל שקל\n\nתיק רשת כדורסל מעובה, תיק אחסון רשת כדורסל ניילון איכותי לאימונים ולכל סוגי הכדורים ﻿\n\n💰 רק ₪4.34 במקום ₪10.06 (56% הנחה)\n⭐ 95.5% ביקורות חיוביות | משלוח לישראל\n\n🔗 רוצים את המוצר? כתבו את שמו לבוט @ZolDealsIL_bot ותקבלו קישור + עוד 4 אפשרויות זולות\n🔎 מחפשים משהו אחר? הבוט ימצא לכם את 5 הזולים ביותר\n📢 עוד דילים כל יום בערוץ הטלגרם Zol Deals IL\n👆 הקישורים לבוט ולערוץ בביו\n\nמק״ט: 1005009454809241\n* פרסומת | קישור שותפים\n\n#אליאקספרס #דילים #מבצעים #קניותברשת #זולדילס #aliexpress #deals",
-   "tiktok_title": "תיק רשת כדורסל מעובה, תיק אחסון רשת כדורסל ניילון איכותי לאימונים ולכל סוגי ה...",
-   "replaced": "1005005810015037"
+   "product_id": "1005011633454662",
+   "title": "הדפסו פוסטרים מותאמים אישית, הדפסי קנבס ממוסגרים לתמונות משפחתיות, פוסטרים של סרטים, קישוטי קיר לבית, מתנה",
+   "price": 22.48,
+   "aff_link": "https://s.click.aliexpress.com/e/_c4e15QYS",
+   "image": "https://wsrv.nl/?url=https%3A%2F%2Fae-pic-a1.aliexpress-media.com%2Fkf%2FS6a435403d8874b6ab91ae58f4f2324e40.png&w=1080&h=1080&fit=contain&cbg=white&output=jpg&q=90",
+   "text": "💥 מצאנו לכם מציאה!\n\nהדפסו פוסטרים מותאמים אישית, הדפסי קנבס ממוסגרים לתמונות משפחתיות, פוסטרים של סרטים, קי...\n\n💰 רק ₪22.48 במקום ₪52.08 (56% הנחה)\n⭐ 95.6% ביקורות חיוביות | משלוח לישראל\n\n🔗 רוצים את המוצר? כתבו את שמו לבוט @ZolDealsIL_bot ותקבלו קישור + עוד 4 אפשרויות זולות\n🔎 מחפשים משהו אחר? הבוט ימצא לכם את 5 הזולים ביותר\n📢 עוד דילים כל יום בערוץ הטלגרם Zol Deals IL\n👆 הקישורים לבוט ולערוץ בביו\n\nמק״ט: 1005011633454662\n* פרסומת | קישור שותפים\n\n#אליאקספרס #דילים #מבצעים #קניותברשת #זולדילס #aliexpress #deals",
+   "tiktok_title": "הדפסו פוסטרים מותאמים אישית, הדפסי קנבס ממוסגרים לתמונות משפחתיות, פוסטרים של...",
+   "replaced": "1005009454809241"
   },
   {
    "key": "2026-12-23T18:05|facebook",
@@ -87,27 +65,28 @@
    "network": "facebook",
    "time": "2026-12-24T18:05:00+02:00",
    "type": "product",
-   "product_id": "1005006018598868",
-   "title": "זוג 100w אופנוע פנסים ערפל הוביל עזר לנהיגה אור זרקור אור אוזניות פנפת צבע כפול farol מוטו מנורת ערפל.",
-   "price": 200.32,
-   "aff_link": "https://s.click.aliexpress.com/e/_c3F52rPB",
-   "image": "https://wsrv.nl/?url=https%3A%2F%2Fae-pic-a1.aliexpress-media.com%2Fkf%2FS8c7421b3cffd4735bd8157bd964ba6209.jpg&w=1080&h=1080&fit=contain&cbg=white&output=jpg&q=90",
-   "text": "⚡ מחיר מטורף לזמן מוגבל\n\nזוג 100w אופנוע פנסים ערפל הוביל עזר לנהיגה אור זרקור אור אוזניות פנפת צבע כפול farol מ...\n\n💰 רק ₪200.32 במקום ₪634.21 (68% הנחה)\n⭐ 92.7% ביקורות חיוביות | משלוח לישראל\n\n👈 לרכישה: https://s.click.aliexpress.com/e/_c3F52rPB\n\n🔎 מחפשים משהו אחר? כתבו לבוט ותקבלו את 5 הזולים ביותר: https://t.me/ZolDealsIL_bot\n📢 עוד דילים כל יום בערוץ הטלגרם: https://t.me/ZolDealsIL\n\nמק״ט: 1005006018598868\n* פרסומת | קישור שותפים\n\n#אליאקספרס #דילים #מבצעים",
-   "tiktok_title": "זוג 100w אופנוע פנסים ערפל הוביל עזר לנהיגה אור זרקור אור אוזניות פנפת צבע כפ..."
+   "product_id": "1005006140588434",
+   "title": "מצלמת אבטחה לתינוקות Cdycam חדשה בגודל 3.5 אינץ' עם וידאו אלחוטי, ראיית לילה, מעקב אחר טמפרטורה, שיחת אודיו דו כיוונית",
+   "price": 127.74,
+   "aff_link": "https://s.click.aliexpress.com/e/_c3QLBCLo",
+   "image": "https://wsrv.nl/?url=https%3A%2F%2Fae-pic-a1.aliexpress-media.com%2Fkf%2FS9e6b18b572c14d7a990c8623b4619ca00.jpg&w=1080&h=1080&fit=contain&cbg=white&output=jpg&q=90",
+   "text": "🛒 שווה כל שקל\n\nמצלמת אבטחה לתינוקות Cdycam חדשה בגודל 3.5 אינץ' עם וידאו אלחוטי, ראיית לילה, מעקב אחר ...\n\n💰 רק ₪127.74 במקום ₪329.18 (61% הנחה)\n⭐ 93.6% ביקורות חיוביות | משלוח לישראל\n\n👈 לרכישה: https://s.click.aliexpress.com/e/_c3QLBCLo\n\n🔎 מחפשים משהו אחר? כתבו לבוט ותקבלו את 5 הזולים ביותר: https://t.me/ZolDealsIL_bot\n📢 עוד דילים כל יום בערוץ הטלגרם: https://t.me/ZolDealsIL\n\nמק״ט: 1005006140588434\n* פרסומת | קישור שותפים\n\n#אליאקספרס #דילים #מבצעים",
+   "tiktok_title": "מצלמת אבטחה לתינוקות Cdycam חדשה בגודל 3.5 אינץ' עם וידאו אלחוטי, ראיית לילה,...",
+   "replaced": "1005006018598868"
   },
   {
    "key": "2026-12-24T19:10|tiktok",
    "network": "tiktok",
    "time": "2026-12-24T19:10:00+02:00",
    "type": "product",
-   "product_id": "1005007245944146",
-   "title": "ליל הברווז אור לילה קישוט חמוד קריקטורה חיה לילה אור חג המולד מתנות לילדים חדר השינה",
-   "price": 7.49,
-   "aff_link": "https://s.click.aliexpress.com/e/_c4MMgC7b",
-   "image": "https://wsrv.nl/?url=https%3A%2F%2Fae-pic-a1.aliexpress-media.com%2Fkf%2FS419aa5564a4d462fbdf33c2b85332981M.jpg&w=1080&h=1080&fit=contain&cbg=white&output=jpg&q=90",
-   "text": "🔥 דיל שאסור לפספס!\n\nליל הברווז אור לילה קישוט חמוד קריקטורה חיה לילה אור חג המולד מתנות לילדים חדר השינה\n\n💰 רק ₪7.49 במקום ₪22.03 (66% הנחה)\n⭐ 95.2% ביקורות חיוביות | משלוח לישראל\n\n🔗 רוצים את המוצר? כתבו את שמו לבוט @ZolDealsIL_bot ותקבלו קישור + עוד 4 אפשרויות זולות\n🔎 מחפשים משהו אחר? הבוט ימצא לכם את 5 הזולים ביותר\n📢 עוד דילים כל יום בערוץ הטלגרם Zol Deals IL\n👆 הקישורים לבוט ולערוץ בביו\n\nמק״ט: 1005007245944146\n* פרסומת | קישור שותפים\n\n#אליאקספרס #דילים #גאדג׳טים #tiktokmademebuyit #aliexpressfinds",
-   "tiktok_title": "ליל הברווז אור לילה קישוט חמוד קריקטורה חיה לילה אור חג המולד מתנות לילדים חד...",
-   "replaced": "1005009695921276"
+   "product_id": "1005007567778110",
+   "title": "חלון ניקוי מברשת windowsill gove ארון קליע מברשת נשלפת כלי ניקוי רב תכליתיים",
+   "price": 7.87,
+   "aff_link": "https://s.click.aliexpress.com/e/_c39i5tSw",
+   "image": "https://wsrv.nl/?url=https%3A%2F%2Fae-pic-a1.aliexpress-media.com%2Fkf%2FS31596e31c72e443a94817df11b8ad3353.jpg&w=1080&h=1080&fit=contain&cbg=white&output=jpg&q=90",
+   "text": "🔥 דיל שאסור לפספס!\n\nחלון ניקוי מברשת windowsill gove ארון קליע מברשת נשלפת כלי ניקוי רב תכליתיים\n\n💰 רק ₪7.87 במקום ₪27.04 (70% הנחה)\n⭐ 92.0% ביקורות חיוביות | משלוח לישראל\n\n🔗 רוצים את המוצר? כתבו את שמו לבוט @ZolDealsIL_bot ותקבלו קישור + עוד 4 אפשרויות זולות\n🔎 מחפשים משהו אחר? הבוט ימצא לכם את 5 הזולים ביותר\n📢 עוד דילים כל יום בערוץ הטלגרם Zol Deals IL\n👆 הקישורים לבוט ולערוץ בביו\n\nמק״ט: 1005007567778110\n* פרסומת | קישור שותפים\n\n#אליאקספרס #דילים #גאדג׳טים #tiktokmademebuyit #aliexpressfinds",
+   "tiktok_title": "חלון ניקוי מברשת windowsill gove ארון קליע מברשת נשלפת כלי ניקוי רב תכליתיים",
+   "replaced": "1005007245944146"
   },
   {
    "key": "2026-12-25T10:00|instagram",
@@ -121,6 +100,32 @@
    "image": "https://wsrv.nl/?url=https%3A%2F%2Fae-pic-a1.aliexpress-media.com%2Fkf%2FS5b2b27690b524a3db3acf0b9403d818fe.jpg&w=1080&h=1080&fit=contain&cbg=white&output=jpg&q=90",
    "text": "🛒 שווה כל שקל\n\nנרתיק טלפון שקוף ועמיד למים מ-PVC עם מסך מגע זוהר, תיק יבש עם אטם נעילה לשחייה, צלילה, ...\n\n💰 רק ₪6.01 במקום ₪13.92 (56% הנחה)\n⭐ 92.3% ביקורות חיוביות | משלוח לישראל\n\n🔗 רוצים את המוצר? כתבו את שמו לבוט @ZolDealsIL_bot ותקבלו קישור + עוד 4 אפשרויות זולות\n🔎 מחפשים משהו אחר? הבוט ימצא לכם את 5 הזולים ביותר\n📢 עוד דילים כל יום בערוץ הטלגרם Zol Deals IL\n👆 הקישורים לבוט ולערוץ בביו\n\nמק״ט: 1005011534379078\n* פרסומת | קישור שותפים\n\n#אליאקספרס #דילים #מבצעים #קניותברשת #זולדילס #aliexpress #deals",
    "tiktok_title": "נרתיק טלפון שקוף ועמיד למים מ-PVC עם מסך מגע זוהר, תיק יבש עם אטם נעילה לשחיי..."
+  },
+  {
+   "key": "2026-12-25T18:05|facebook",
+   "network": "facebook",
+   "time": "2026-12-25T18:05:00+02:00",
+   "type": "product",
+   "product_id": "1005009915016240",
+   "title": "פליירים מרובי תכליתיים לשימוש בחוץ, פליירים משולבים לסכינים, פליירים מתקפלים מפלדת אל-חלד ניידים רב-תכליתיים לטיולים ...",
+   "price": 14.31,
+   "aff_link": "https://s.click.aliexpress.com/e/_c37ATS0a",
+   "image": "https://wsrv.nl/?url=https%3A%2F%2Fae-pic-a1.aliexpress-media.com%2Fkf%2FS226b0b421d2947a4b2e374be8093621fY.jpg&w=1080&h=1080&fit=contain&cbg=white&output=jpg&q=90",
+   "text": "💥 מצאנו לכם מציאה!\n\nפליירים מרובי תכליתיים לשימוש בחוץ, פליירים משולבים לסכינים, פליירים מתקפלים מפלדת אל-ח...\n\n💰 רק ₪14.31 במקום ₪33.84 (57% הנחה)\n⭐ 92.2% ביקורות חיוביות | משלוח לישראל\n\n👈 לרכישה: https://s.click.aliexpress.com/e/_c37ATS0a\n\n🔎 מחפשים משהו אחר? כתבו לבוט ותקבלו את 5 הזולים ביותר: https://t.me/ZolDealsIL_bot\n📢 עוד דילים כל יום בערוץ הטלגרם: https://t.me/ZolDealsIL\n\nמק״ט: 1005009915016240\n* פרסומת | קישור שותפים\n\n#אליאקספרס #דילים #מבצעים",
+   "tiktok_title": "פליירים מרובי תכליתיים לשימוש בחוץ, פליירים משולבים לסכינים, פליירים מתקפלים ..."
+  },
+  {
+   "key": "2026-12-25T19:10|tiktok",
+   "network": "tiktok",
+   "time": "2026-12-25T19:10:00+02:00",
+   "type": "product",
+   "product_id": "1005009646517115",
+   "title": "10/1 יחידות מנורת לילה USB מיני LED מנורת לילה USB פלאג טעינת בנק כוח USB תאורת ספר עגולה לקריאה והגנת העין",
+   "price": 2.47,
+   "aff_link": "https://s.click.aliexpress.com/e/_c3PQ3Oju",
+   "image": "https://wsrv.nl/?url=https%3A%2F%2Fae-pic-a1.aliexpress-media.com%2Fkf%2FSa23276df26074759a3c77d71597bc036u.jpg&w=1080&h=1080&fit=contain&cbg=white&output=jpg&q=90",
+   "text": "🛒 שווה כל שקל\n\n10/1 יחידות מנורת לילה USB מיני LED מנורת לילה USB פלאג טעינת בנק כוח USB תאורת ספר עגו...\n\n💰 רק ₪2.47 במקום ₪5.83 (57% הנחה)\n⭐ 95.3% ביקורות חיוביות | משלוח לישראל\n\n🔗 רוצים את המוצר? כתבו את שמו לבוט @ZolDealsIL_bot ותקבלו קישור + עוד 4 אפשרויות זולות\n🔎 מחפשים משהו אחר? הבוט ימצא לכם את 5 הזולים ביותר\n📢 עוד דילים כל יום בערוץ הטלגרם Zol Deals IL\n👆 הקישורים לבוט ולערוץ בביו\n\nמק״ט: 1005009646517115\n* פרסומת | קישור שותפים\n\n#אליאקספרס #דילים #גאדג׳טים #tiktokmademebuyit #aliexpressfinds",
+   "tiktok_title": "10/1 יחידות מנורת לילה USB מיני LED מנורת לילה USB פלאג טעינת בנק כוח USB תאו..."
   }
  ]
 }
